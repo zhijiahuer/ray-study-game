@@ -212,7 +212,7 @@
       <div class="deco">📝</div>
       <div class="kicker">🎈 大睿来闯关！</div>
       <h1>英语测试卷闯关</h1>
-      <p>仿区统考卷格式：6 套单元测试 + 期中 + 期末，共 8 关。每关 20 题、满分 100 分，60 分过关解锁下一关。</p>
+      <p>仿区统考卷格式：6 套单元测试 + 期中 + 期末，共 8 套。每套 20 题、满分 100 分；每套都可以自由选择，想练哪套点哪套，60 分以上算过关。</p>
     </div>
     <div class="plan">
       <b>📋 闯关顺序</b>
@@ -710,7 +710,7 @@ function renderHome(){
     return `<span class="plantag ${p.id in state.best?'done':''}">${i+1}. ${paperShort(p)}${p.id in state.best?' ✓':''}</span>`;
   }).join('');
   $('paperList').innerHTML = PAPERS.map((p,i)=>{
-    const locked = i > state.unlocked;
+    const locked = false;
     const b = state.best[p.id];
     const bestTxt = b
       ? `最高分 ${b.score}分 ${b.stars ? '⭐'.repeat(b.stars) : '💪'}`
@@ -965,7 +965,7 @@ function showResult(res, passed){
     <div class="resultstats">
       <div class="rstat"><b>${res.correct}/${res.total}</b><span>答对题数</span></div>
       <div class="rstat"><b>${res.total - res.correct}</b><span>错题数</span></div>
-      <div class="rstat"><b>${passed ? (current.idx < PAPERS.length-1 ? '已解锁' : '全部通关') : '未过关'}</b><span>闯关进度</span></div>
+      <div class="rstat"><b>${passed ? '已过关' : '未过关'}</b><span>过关情况</span></div>
     </div>
     <div class="resultactions">
       <button class="btn primary" id="btnReview">查看试卷解析</button>
