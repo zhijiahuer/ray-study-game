@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="语文闯关大冒险">
+<meta name="theme-color" content="#e8f6ff">
+<title>语文闯关大冒险 · 大睿来闯关</title>
+<style>
+  :root{
+    --ink:#2c3e50; --muted:#7b8ea3; --line:#e6eef6;
+    --blue:#4aa8ff; --green:#5ac47a; --orange:#ffa940;
+    --purple:#a06bd6; --pink:#ff7fa5; --red:#ff6b6b;
+    --card:#ffffff;
+    --shadow:0 8px 24px rgba(80,120,170,.12);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(160deg,#e8f6ff,#fef9e7);
+    -webkit-text-size-adjust:100%; touch-action:manipulation; line-height:1.55;
+  }
+  button{font-family:inherit; cursor:pointer; border:none; outline:none; background:none; color:inherit;}
+  #app{max-width:860px; margin:0 auto; padding:0 16px 70px;}
+
+  .topbar{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:14px 4px 12px; background:linear-gradient(180deg,rgba(232,246,255,.97),rgba(232,246,255,.78));
+    backdrop-filter:blur(8px);
+  }
+  .brand{font-size:19px; font-weight:800; letter-spacing:.5px;}
+  .brand .sub{display:block; font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;}
+  .stats{display:flex; gap:8px;}
+  .stat{background:#fff; border-radius:999px; padding:7px 13px; font-size:14px; font-weight:700; box-shadow:0 3px 10px rgba(80,120,170,.12); white-space:nowrap;}
+
+  .screen{display:none; animation:fade .3s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(8px);}to{opacity:1; transform:none;}}
+
+  /* 首页 */
+  .hero{
+    background:linear-gradient(135deg,#7aa8ff,#7ee0c0); color:#fff; border-radius:24px; padding:22px 24px; margin:8px 0 16px;
+    box-shadow:0 8px 24px rgba(80,120,170,.15); position:relative; overflow:hidden;
+  }
+  .hero .deco{position:absolute; right:14px; top:12px; font-size:50px; opacity:.85;}
+  .hero h1{margin:0 0 6px; font-size:24px;}
+  .hero p{margin:0; font-size:13.5px; opacity:.96; max-width:86%;}
+  .hero .kicker{
+    display:inline-block; background:rgba(255,255,255,.95); color:#ff7f3f; font-size:14px; font-weight:900;
+    padding:5px 14px; border-radius:999px; margin-bottom:10px; box-shadow:0 4px 12px rgba(80,120,170,.15);
+  }
+
+  .ulist{display:flex; flex-direction:column; gap:12px;}
+  .ucard{
+    display:flex; align-items:center; gap:14px; background:var(--card); border-radius:20px; padding:15px 16px;
+    box-shadow:var(--shadow); border:2px solid transparent; transition:.18s; width:100%; text-align:left;
+  }
+  .ucard:not(.locked):hover{transform:translateY(-3px); border-color:#cfe6ff;}
+  .ucard.locked{opacity:.55; filter:grayscale(.5);}
+  .ucard.done{border-color:#bde9cd; background:linear-gradient(90deg,#f4fff8,#fff);}
+  .uicon{font-size:36px; width:48px; text-align:center; flex:none;}
+  .uinfo{flex:1; min-width:0;}
+  .uname{font-size:16.5px; font-weight:800;}
+  .udesc{font-size:12px; color:var(--muted); margin-top:2px;}
+  .udots{display:flex; gap:5px; margin-top:7px; flex-wrap:wrap;}
+  .dot{
+    width:24px; height:24px; border-radius:50%; font-size:12px; display:inline-flex; align-items:center; justify-content:center;
+    background:#eef4fb; color:#8aa0b5; font-weight:800;
+  }
+  .dot.done{background:#e2f8ea; color:#2f9e5e;}
+  .dot.open{background:#e3f1ff; color:#2f86d6; box-shadow:0 0 0 2px #bfe0ff inset;}
+  .ustars{font-size:12px; color:var(--orange); font-weight:700; margin-top:4px;}
+  .uarrow{font-size:20px; color:var(--blue); flex:none;}
+  .footer-tip{text-align:center; font-size:12px; color:var(--muted); margin-top:20px; line-height:1.8;}
+
+  /* 单元页 */
+  .unithead{display:flex; align-items:center; gap:12px; margin:8px 0 14px; flex-wrap:wrap;}
+  .backbtn{background:#fff; border-radius:999px; padding:8px 13px; font-size:13px; font-weight:700; color:#57718f; box-shadow:0 3px 10px rgba(80,120,170,.12);}
+  .unithead .utitle{font-size:19px; font-weight:800; flex:1; min-width:140px;}
+  .stlist{display:flex; flex-direction:column; gap:11px;}
+  .scard{
+    display:flex; align-items:center; gap:13px; background:#fff; border-radius:18px; padding:13px 15px;
+    box-shadow:var(--shadow); border:2px solid transparent; width:100%; text-align:left; transition:.15s;
+  }
+  .scard:not(.locked):hover{transform:translateY(-2px); border-color:#cfe6ff;}
+  .scard.locked{opacity:.52; filter:grayscale(.5);}
+  .scard.done{border-color:#bde9cd; background:linear-gradient(90deg,#f6fffa,#fff);}
+  .sicon{font-size:30px; width:42px; text-align:center; flex:none;}
+  .sinfo{flex:1; min-width:0;}
+  .sname{font-size:15.5px; font-weight:800;}
+  .sdesc{font-size:12px; color:var(--muted); margin-top:2px;}
+  .sbest{font-size:12px; color:var(--orange); font-weight:700; margin-top:3px;}
+  .sgo{font-size:20px; color:var(--blue); flex:none;}
+
+  /* 答题页 */
+  .gamehead{display:flex; align-items:center; gap:12px; margin:10px 0 14px;}
+  .gametitle{font-size:16px; font-weight:800; flex:none;}
+  .progress{flex:1; height:10px; background:#e6eef7; border-radius:999px; overflow:hidden; min-width:60px;}
+  #progressFill{height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,var(--blue),var(--green)); transition:width .3s ease;}
+  .qcount{font-size:12px; color:#57718f; font-weight:700; flex:none;}
+  .gamebody{background:#fff; border-radius:22px; padding:20px 18px 22px; box-shadow:var(--shadow); min-height:330px;}
+  .qtag{font-size:12px; color:#8aa0b5; font-weight:700; margin-bottom:6px;}
+  .qtext{font-size:19px; font-weight:800; color:#22384d; margin:6px 0 14px; line-height:1.5;}
+  .passage{
+    background:#fffdf5; border:1px dashed #cfbf95; border-radius:12px; padding:11px 13px; margin:4px 0 12px;
+    font-size:14.5px; line-height:1.85; color:#333;
+  }
+  .playbtn{
+    display:inline-flex; align-items:center; gap:6px; background:#fff3dc; color:#b96d0f; border-radius:999px;
+    padding:10px 18px; font-size:15px; font-weight:800; border:1px solid #ffd9a3; box-shadow:0 3px 8px rgba(190,130,40,.14);
+    margin-bottom:12px;
+  }
+  .playbtn:active{transform:scale(.96);}
+
+  .opts{display:flex; flex-direction:column; gap:10px;}
+  .opt{
+    background:#f8fbff; border:1.5px solid #d7e3ef; border-radius:14px; padding:13px 14px; font-size:17px; font-weight:700;
+    color:#27435c; text-align:left; transition:.12s;
+  }
+  .opt i{font-style:normal; color:#8aa0b5; margin-right:7px; font-weight:800;}
+  .opt:active{transform:scale(.98);}
+  .opt.right{background:#e8f9ee; border-color:#5cc98a; color:#1c7a44;}
+  .opt.wrong{background:#fdeeee; border-color:#ee8f8f; color:#b94040;}
+  .opt.dim{opacity:.55;}
+
+  .nbr{display:flex; align-items:center; gap:10px; justify-content:center; margin:18px 0 8px; flex-wrap:wrap;}
+  .nbr .nletter{font-size:30px; font-weight:800; letter-spacing:2px; color:#223; padding:0 6px;}
+  .nin{
+    width:72px; height:52px; border:1.5px solid #b9cde0; border-radius:12px; text-align:center;
+    font-size:24px; font-weight:800; color:#154a7a; background:#fff; font-family:inherit;
+  }
+  .nin:focus{outline:none; border-color:#4aa8ff; box-shadow:0 0 0 3px rgba(74,168,255,.18);}
+  .nin.nok{border-color:#5cc98a; background:#eefaf3; color:#1c7a44;}
+  .nin.nbad{border-color:#ee8f8f; background:#fdeeee; color:#b94040;}
+
+  .orderzone{margin:8px 0 6px;}
+  .answerline{
+    min-height:48px; border-bottom:1.5px dashed #b9cde0; padding:4px 2px 6px; display:flex; flex-wrap:wrap; gap:7px; align-items:center;
+  }
+  .answerline .placeholder{font-size:13px; color:#9aa9b8;}
+  .tokens{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+  .tok{
+    background:#fff; border:1.5px solid #d7e3ef; border-radius:10px; padding:8px 13px; font-size:16px; font-weight:700; color:#27435c;
+  }
+  .tok.used{opacity:.25;}
+  .tok.ansTok{background:#e7f3ff; border-color:#7fc0ff; color:#12508a;}
+  .tok:active{transform:scale(.96);}
+
+  .actions{display:flex; gap:10px; justify-content:center; margin-top:18px; flex-wrap:wrap;}
+  .btn{border-radius:999px; padding:12px 24px; font-size:15px; font-weight:800; transition:transform .12s;}
+  .btn:active{transform:scale(.96);}
+  .btn.primary{background:linear-gradient(135deg,#4aa8ff,#5ec8ff); color:#fff; box-shadow:0 6px 16px rgba(74,168,255,.35);}
+  .btn.green{background:linear-gradient(135deg,#4cc47a,#6bd99a); color:#fff; box-shadow:0 6px 16px rgba(76,196,122,.3);}
+  .btn.ghost{background:#eef4fb; color:#57718f;}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+
+  .feedback{text-align:center; min-height:28px; margin-top:16px; font-size:15px; font-weight:800; line-height:1.55;}
+  .feedback.ok{color:#2f9e5e;}
+  .feedback.no{color:#e26060;}
+  .feedback .exp{display:block; font-size:12.5px; font-weight:600; color:#8a9aab; margin-top:3px;}
+
+  /* 结算 */
+  .resultcard{
+    background:#fff; border-radius:26px; padding:28px 22px 24px; text-align:center; max-width:520px; margin:18px auto;
+    box-shadow:var(--shadow);
+  }
+  .resultemoji{font-size:76px; animation:bob 2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .resulth{font-size:22px; font-weight:800; margin:8px 0 4px;}
+  .resultsub{color:var(--muted); font-size:13.5px;}
+  .resultstats{display:flex; gap:10px; justify-content:center; margin:20px 0;}
+  .rstat{background:#f5f9fd; border-radius:16px; padding:12px 18px; min-width:96px;}
+  .rstat b{display:block; font-size:24px; color:#4aa8ff;}
+  .rstat span{font-size:12px; color:var(--muted);}
+  .resultactions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .autohint{
+    margin:18px auto 0; max-width:330px; background:#eef7ff; border-radius:14px;
+    padding:12px 14px; font-size:13px; color:#4a7fae; font-weight:700;
+    display:flex; flex-direction:column; gap:9px; align-items:center;
+  }
+  .autohint .bar{width:100%; height:6px; background:#d6e9fb; border-radius:999px; overflow:hidden;}
+  .autohint .bar i{display:block; height:100%; width:100%; background:linear-gradient(90deg,#4aa8ff,#5ac47a); border-radius:999px;}
+
+  #confettiLayer{position:fixed; inset:0; pointer-events:none; z-index:99; overflow:hidden;}
+  .confetti{position:absolute; top:-20px; font-size:20px; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg); opacity:.9;}}
+
+  @media (max-width:560px){
+    .brand{font-size:16px;} .stat{font-size:12px; padding:6px 10px;}
+    .hero h1{font-size:20px;}
+    .gamebody{padding:16px 14px 18px;}
+    .qtext{font-size:17px;}
+    .opt{font-size:15.5px; padding:12px 12px;}
+    .uiname{font-size:15px;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">🌈 语文闯关大冒险<span class="sub">大睿来闯关 · 统编版语文三年级上册</span></div>
+    <div class="stats">
+      <span class="stat">⭐ <b id="starCount">0</b></span>
+      <span class="stat">🏁 <b id="doneCount">0</b>/48</span>
+    </div>
+  </header>
+
+  <!-- 首页：选单元 -->
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <div class="deco">🏝️</div>
+      <div class="kicker">🎈 大睿来闯关！</div>
+      <h1>语文闯关大冒险</h1>
+      <p>8 个单元可以自由选择；进入单元后按 6 站顺序闯关：字词 → 词语 → 句子 → 积累 → 课文 → 挑战，上一站完成才解锁下一站！</p>
+    </div>
+    <div class="ulist" id="unitList"></div>
+    <div class="footer-tip">每站答对一题得 ⭐；8 个单元随便选，单元内的 6 站要按顺序闯过关。<br>进度和星星会自动保存，随时回来继续。</div>
+  </section>
+
+  <!-- 单元页：选小站 -->
+  <section id="screen-unit" class="screen">
+    <div class="unithead">
+      <button class="backbtn" id="btnUnitBack">← 返回单元</button>
+      <div class="utitle" id="unitTitle"></div>
+    </div>
+    <div class="stlist" id="stationList"></div>
+  </section>
+
+  <!-- 答题页 -->
+  <section id="screen-game" class="screen">
+    <div class="gamehead">
+      <button class="backbtn" id="btnGameBack">← 地图</button>
+      <div class="gametitle" id="gameTitle"></div>
+      <div class="progress"><div id="progressFill"></div></div>
+      <div class="qcount" id="qCount"></div>
+    </div>
+    <div class="gamebody" id="qbody"></div>
+  </section>
+
+  <!-- 结算页 -->
+  <section id="screen-result" class="screen">
+    <div class="resultcard" id="resultCard"></div>
+  </section>
+</div>
+<div id="confettiLayer"></div>
+
+<script id="say-map" type="application/json">{}</script>
+
+<script>
+const UNITS = [{"id":"u1","tag":"第一单元","title":"校园生活","icon":"🏫","stations":[{"items":[{"type":"mc","q":"“坪坝”的“坝”正确读音是：","opts":["bà","bǎ","pā","bā"],"ans":0,"exp":"“坝”读 bà，坪坝（píng bà）。"},{"type":"mc","q":"下列词语书写完全正确的一项是：","opts":["飘扬  绚丽多彩","漂扬  绚丽多采","飘杨  炫丽多彩","飘扬  喧丽多彩"],"ans":0,"exp":"“飘扬”用“飘”；“绚丽多彩”不能写成“绚丽多采”。"},{"type":"mc","q":"“小丽非常好客。”句中“好”的正确读音是：","opts":["hǎo","hào","hāo","háo"],"ans":1,"exp":"“好客”读 hào kè，表示喜欢、乐于。"},{"type":"mc","q":"下列词语中没有错别字的一项是：","opts":["树枝  寂静","树支  寂静","树枝  寂净","树技  寂静"],"ans":0,"exp":"树枝、寂静书写正确。"}]},{"items":[{"type":"mc","q":"“鲜艳”的近义词是：","opts":["艳丽","暗淡","陈旧","朴素"],"ans":0,"exp":"鲜艳—艳丽，都表示颜色鲜明。"},{"type":"mc","q":"与“热闹”意思相反的词是：","opts":["冷清","喧闹","欢快","忙碌"],"ans":0,"exp":"热闹—冷清。"},{"type":"mc","q":"“面红耳赤、手忙脚乱”这类描写人物神态或动作的词语，下面哪一个也表示“心里非常害怕”？","opts":["提心吊胆","眼疾手快","摇头晃脑","口干舌燥"],"ans":0,"exp":"提心吊胆：形容十分担心或害怕。"}]},{"items":[{"type":"mc","q":"“树枝不摇了，鸟儿不叫了，蝴蝶停在花朵上，好像都在听同学们读课文。”这句话主要用了什么修辞手法？","opts":["拟人","比喻","夸张","反问"],"ans":0,"exp":"把鸟儿、蝴蝶当作人来写，用拟人表现同学们读书认真。"},{"type":"mc","q":"下面哪一句是拟人句？","opts":["花儿在绿草上跳舞、狂欢。","天上的白云像棉花糖。","圆圆的月亮像一只小船。","他的脸红得像苹果。"],"ans":0,"exp":"“跳舞、狂欢”把花当人来写，是拟人；其余是比喻。"}]},{"items":[{"type":"mc","q":"《所见》的作者是：","opts":["袁枚","杜牧","苏轼","叶绍翁"],"ans":0,"exp":"《所见》作者是清代诗人袁枚。"},{"type":"mc","q":"“牧童骑黄牛，歌声振林樾。________” 横线上应填：","opts":["意欲捕鸣蝉","忽然闭口立","停车坐爱枫林晚","知有儿童挑促织"],"ans":0,"exp":"《所见》：牧童骑黄牛，歌声振林樾。意欲捕鸣蝉，忽然闭口立。"}]},{"items":[{"type":"mc","q":"《大青树下的小学》的作者是：","opts":["吴然","泰戈尔","叶圣陶","冰心"],"ans":0,"exp":"作者吴然，写边疆民族小学。"},{"type":"mc","q":"《花的学校》的作者是：","opts":["泰戈尔","吴然","安徒生","孔子"],"ans":0,"exp":"《花的学校》作者是印度诗人泰戈尔。"},{"type":"mc","q":"《不懂就要问》讲的是谁小时候的故事？","opts":["孙中山","司马光","鲁迅","白求恩"],"ans":0,"exp":"课文写孙中山小时候在私塾敢于提问的故事。"},{"type":"mc","q":"“学问学问，不懂就要问”告诉我们：","opts":["读书要勤学好问，不能不懂装懂","读书只要背熟就行","有问题要藏在心里","上课可以随便说话"],"ans":0,"exp":"遇到不懂的要主动请教，才能学到真学问。"}]},{"items":[{"type":"order","tokens":["在","同学们","教室里","朗读","课文","。"],"ans":"同学们在教室里朗读课文。","exp":"按“谁 + 在哪儿 + 做什么”的顺序排列句子。"},{"type":"order","tokens":["我们","老师","最好的","是","朋友","。"],"ans":"老师是我们最好的朋友。","exp":"“老师是……朋友”是句子的主干。"},{"type":"mc","q":"李华想写一段话介绍新同学，让同学们猜猜他是谁，最应该抓住：","opts":["外貌特点和一件典型的事","他的名字和年龄","教室里的桌椅","所有同学的名字"],"ans":0,"exp":"写人要抓住外貌等特点，并选一件典型的事来写。"}]}]},{"id":"u2","tag":"第二单元","title":"金秋时节","icon":"🍁","stations":[{"items":[{"type":"mc","q":"“水洼”的“洼”正确读音是：","opts":["wā","wá","wǎ","guī"],"ans":0,"exp":"洼读 wā，水洼就是小水坑。"},{"type":"mc","q":"“凌乱”的“凌”正确读音是：","opts":["líng","lín","lēng","lìng"],"ans":0,"exp":"凌读 líng，凌乱就是杂乱。"},{"type":"mc","q":"下列词语中没有错别字的一项是：","opts":["邮票  丰收","油票  丰收","邮票  风收","邮飘  丰收"],"ans":0,"exp":"“邮票”用“邮”，不是“油”。"},{"type":"mc","q":"“扇”在“小扇子”中读 shàn，在“扇哪扇哪”中读 shān。下面“扇”读 shān 的一项是：","opts":["扇风","扇子","电扇","扇面"],"ans":0,"exp":"表示动作的“扇风”读 shān；表示物品读 shàn。"}]},{"items":[{"type":"mc","q":"“凌乱”的近义词是：","opts":["杂乱","整齐","干净","明亮"],"ans":0,"exp":"凌乱—杂乱。"},{"type":"mc","q":"“凉爽”的反义词是：","opts":["闷热","凉快","清凉","舒服"],"ans":0,"exp":"凉爽—闷热。"},{"type":"mc","q":"语文园地二“日积月累”中，下面哪个词不是描写秋天的？","opts":["春暖花开","秋高气爽","层林尽染","五谷丰登"],"ans":0,"exp":"“春暖花开”描写春天；其余都是描写秋天。"}]},{"items":[{"type":"mc","q":"“水泥道像铺上了一块彩色的地毯。”这句话把水泥道比作：","opts":["彩色的地毯","金色的小巴掌","一盒颜料","一枚邮票"],"ans":0,"exp":"把铺满落叶的水泥道比作彩色地毯，写出它的美。"},{"type":"mc","q":"“秋天的雨，是一把钥匙。”这句话用了什么修辞？","opts":["比喻","拟人","夸张","排比"],"ans":0,"exp":"把秋天的雨比作钥匙，打开秋天的大门，是比喻。"}]},{"items":[{"type":"mc","q":"《山行》的作者是：","opts":["杜牧","刘禹锡","叶绍翁","李白"],"ans":0,"exp":"《山行》作者是唐代诗人杜牧。"},{"type":"mc","q":"“知有儿童挑促织，夜深篱落一灯明。”出自哪首诗？","opts":["《夜书所见》","《山行》","《望洞庭》","《所见》"],"ans":0,"exp":"出自宋代叶绍翁的《夜书所见》。“促织”指蟋蟀。"}]},{"items":[{"type":"mc","q":"《铺满金色巴掌的水泥道》中，“金色巴掌”指的是：","opts":["法国梧桐树的落叶","淡黄色的信纸","印着脚印的水泥道","金色的小扇子"],"ans":0,"exp":"“金色巴掌”指法国梧桐树的落叶。"},{"type":"mc","q":"《秋天的雨》一课，秋天的大门被打开，是因为：","opts":["秋天的雨是一把钥匙","秋风吹开了门","小动物打开了门","落叶打开了门"],"ans":0,"exp":"课文把秋雨比作钥匙，它带着清凉和温柔，把秋天的大门打开。"},{"type":"mc","q":"《听听，秋的声音》中，作者主要靠什么感受秋天？","opts":["用耳朵听，展开想象","用眼睛看","用手摸","用鼻子闻"],"ans":0,"exp":"课文调动听觉：落叶、蟋蟀、大雁、秋风的声音。"},{"type":"mc","q":"“秋天的雨，有一盒五彩缤纷的颜料。”这句话在文中的作用是：","opts":["总起全段，下面分别写银杏、枫树、田野等颜色","总结全文","承上启下过渡","点明中心"],"ans":0,"exp":"这句是本段的中心句，后面围绕它写秋雨带来的各种颜色。"}]},{"items":[{"type":"order","tokens":["像","黄黄的叶子","一把把","小扇子","。"],"ans":"黄黄的叶子像一把把小扇子。","exp":"《秋天的雨》中的比喻句。"},{"type":"order","tokens":["秋天","的雨","一把","是","钥匙","。"],"ans":"秋天的雨是一把钥匙。","exp":"把秋雨比作钥匙。"},{"type":"mc","q":"刘禹锡在《望洞庭》中，把“君山”比作什么？","opts":["青螺","白银盘","铜镜","小船"],"ans":0,"exp":"“白银盘里一青螺”把君山比作青螺、把湖面比作白银盘。"}]}]},{"id":"u3","tag":"第三单元","title":"童话世界","icon":"🔮","stations":[{"items":[{"type":"mc","q":"“犟龟”的“犟”读什么？","opts":["jiàng","qiáng","jiāng","qiǎng"],"ans":0,"exp":"犟读 jiàng，指固执、不服输。"},{"type":"mc","q":"下列词语中没有错别字的一项是：","opts":["墙壁  蜘蛛","墙璧  蜘蛛","墙壁  知蛛","墙臂  蜘蛛"],"ans":0,"exp":"“墙壁”用“壁”，“蜘蛛”用“蜘”。"},{"type":"mc","q":"多音字“倒”：在“倒茶”中读 dào，在“倒下”中读 dǎo。下面“倒”读 dào 的一项是：","opts":["倒茶","摔倒","倒下","倒闭"],"ans":0,"exp":"表示翻转、倾倒动作的“倒茶”读 dào；“倒下”读 dǎo。"},{"type":"mc","q":"选字填空：只有（  ）持，才能胜利。","opts":["坚","艰","尖","间"],"ans":0,"exp":"“坚持”用“坚”，还有坚强、坚定。"}]},{"items":[{"type":"mc","q":"“偶尔”的意思最接近：","opts":["有时候","经常","从来不","总是"],"ans":0,"exp":"偶尔：间或、有时候，次数少。"},{"type":"mc","q":"“安心”的近义词是：","opts":["放心","担心","伤心","小心"],"ans":0,"exp":"安心—放心。"},{"type":"mc","q":"“认真”的反义词是：","opts":["马虎","仔细","专心","用心"],"ans":0,"exp":"认真—马虎。"}]},{"items":[{"type":"mc","q":"“老屋说：‘好了，我到了倒下的时候了。’”这句话中引号的用法是：","opts":["表示人物直接说的话","表示特殊含义","表示强调","表示书名"],"ans":0,"exp":"冒号加引号，表示人物直接说的话。"},{"type":"mc","q":"下面哪一句是疑问句？","opts":["小蜘蛛，你吃饱了吗？","老屋差一点倒了。","小乌龟一直向前爬。","这真是一个好听的故事。"],"ans":0,"exp":"带“吗”和问号的句子是疑问句。"}]},{"items":[{"type":"mc","q":"“灯不拨不亮，________。” 横线上应填：","opts":["理不辩不明","话不说不明","人不学不知","水不流不清"],"ans":0,"exp":"语文园地三：灯不拨不亮，理不辩不明。"},{"type":"mc","q":"“________，无理寸步难行。” 横线上应填：","opts":["有理走遍天下","有理能走四方","有礼走遍天下","有理行遍世界"],"ans":0,"exp":"有理走遍天下，无理寸步难行。"}]},{"items":[{"type":"mc","q":"《总也倒不了的老屋》中，先后请求老屋不要倒下的小动物是：","opts":["小猫、老母鸡、小蜘蛛","小狗、小鸭、小青蛙","小猫、小兔、小猴","狐狸、小马、小蜘蛛"],"ans":0,"exp":"小猫、老母鸡、小蜘蛛依次请求帮助，老屋一次次答应。"},{"type":"mc","q":"《总也倒不了的老屋》中的老屋是一个怎样的形象？","opts":["心地善良、乐于助人","胆小怕事","脾气暴躁","自私冷漠"],"ans":0,"exp":"老屋一次次答应小动物的请求，体现善良、无私、乐于助人。"},{"type":"mc","q":"《犟龟》中，小乌龟最终：","opts":["坚持赶路，赶上了狮王的庆典","半路放弃了","迷路回了家","被狐狸骗了"],"ans":0,"exp":"《犟龟》告诉我们：认准目标、坚持不懈就会成功。"},{"type":"mc","q":"学习本单元，我们知道了预测故事后续情节可以依据：","opts":["题目、插图和文中线索","随便乱猜","只看结尾","背诵课文"],"ans":0,"exp":"预测要有依据：题目、插图、生活经验和文中线索等。"}]},{"items":[{"type":"order","tokens":["小动物","老屋","的","请求","答应了","。"],"ans":"老屋答应了小动物的请求。","exp":"“谁 + 答应了 + 谁的请求”。"},{"type":"order","tokens":["一直","犟龟","向前","坚持","爬","。"],"ans":"犟龟一直坚持向前爬。","exp":"“谁 + 怎么样地 + 做什么”。"},{"type":"mc","q":"读故事时一边读一边预测，如果预测的内容和后面的故事不一样，应该怎么办？","opts":["继续读下去，随着故事情节修正自己的预测","马上把书合上","把预测改得和原文一样","不看后面的内容"],"ans":0,"exp":"预测不是猜谜，读的过程中要根据新内容不断修正。"}]}]},{"id":"u4","tag":"第四单元","title":"奇妙童话","icon":"🪄","stations":[{"items":[{"type":"mc","q":"“秘密”的“秘”读音是：","opts":["mì","bì","mī","nì"],"ans":0,"exp":"秘密（mì mì）。"},{"type":"mc","q":"下列词语中没有错别字的一项是：","opts":["奶酪  争先恐后","奶络  争先恐后","奶酪  争先恐侯","奶烙  争先恐后"],"ans":0,"exp":"“奶酪”的“酪”是酉字旁；“争先恐后”。"},{"type":"mc","q":"“贮藏”的“藏”读音是：","opts":["cáng","zàng","cāng","zāng"],"ans":0,"exp":"藏（cáng）表示保存、躲藏；藏（zàng）指西藏等。"},{"type":"mc","q":"“细嚼慢咽”的“咽”在这里读：","opts":["yàn","yān","yè","yā"],"ans":0,"exp":"咽（yàn）是吞咽；咽（yān）指咽喉。"}]},{"items":[{"type":"mc","q":"“悲哀”的近义词是：","opts":["悲伤","快乐","兴奋","激动"],"ans":0,"exp":"悲哀—悲伤。"},{"type":"mc","q":"“争先恐后”的意思是：","opts":["争着向前，唯恐落后","缓慢后退","不慌不忙","互相推让"],"ans":0,"exp":"争先恐后：抢着向前，唯恐落在后面。"},{"type":"mc","q":"“细嚼慢咽”的反义词是：","opts":["狼吞虎咽","慢条斯理","细水长流","津津有味"],"ans":0,"exp":"细嚼慢咽（慢慢吃）↔ 狼吞虎咽（吃得又急又猛）。"}]},{"items":[{"type":"mc","q":"把句子补充完整：（  ），他拼命地想办法。下面最合适的是：","opts":["像热锅上的蚂蚁","像展翅的雄鹰","像悠闲的云朵","像盛开的花朵"],"ans":0,"exp":"“热锅上的蚂蚁”形容焦急、坐立不安。"},{"type":"mc","q":"下列句子中，用来表现人物心情急切的是：","opts":["他急得直跺脚，眉头紧锁。","他静静地坐在窗前看风景。","他慢悠悠地品尝着香甜的苹果。","他微笑着向老师点了点头。"],"ans":0,"exp":"“急得直跺脚、眉头紧锁”写出着急的心情。"}]},{"items":[{"type":"mc","q":"“人心齐，________。” 横线上应填：","opts":["泰山移","海水倒","石山开","铁棒磨成针"],"ans":0,"exp":"语文园地四：人心齐，泰山移。"},{"type":"mc","q":"“三个臭皮匠，________。” 横线上应填：","opts":["顶个诸葛亮","赛过鲁班","顶个孔明灯","胜过神仙"],"ans":0,"exp":"三个臭皮匠，顶个诸葛亮。"}]},{"items":[{"type":"mc","q":"《在牛肚子里旅行》中，谁被牛吞进了肚子里？","opts":["红头","青头","小蚂蚁","小蟋蟀"],"ans":0,"exp":"红头被吞进牛肚子，青头指导它脱离危险。"},{"type":"mc","q":"《在牛肚子里旅行》中，青头为什么能让红头得救？","opts":["青头知道牛有四个胃、会反刍的知识","青头力气大把牛推倒","红头自己爬了出来","牛自己把红头吐了出来"],"ans":0,"exp":"青头沉着冷静，用科学知识帮助红头脱险。"},{"type":"mc","q":"《宝葫芦的秘密（节选）》中，王葆幻想得到宝葫芦，反映了：","opts":["他想不劳而获","他学习很用功","他很爱劳动","他很勇敢"],"ans":0,"exp":"王葆幻想有个宝葫芦，要什么有什么。文章告诉我们幸福要靠劳动。"},{"type":"mc","q":"《一块奶酪》中，蚂蚁队长把奶酪渣分给了谁？","opts":["小蚂蚁","自己吃了","扔掉了","大蚂蚁"],"ans":0,"exp":"蚂蚁队长严于律己，把奶酪渣给了最小的蚂蚁。"}]},{"items":[{"type":"order","tokens":["牛","把","红头","吞进","了","肚子里","。"],"ans":"牛把红头吞进了肚子里。","exp":"“谁 + 把 + 谁 + 怎么样”。"},{"type":"order","tokens":["帮","青头","红头","助","脱险","。"],"ans":"青头帮助红头脱险。","exp":"“谁 + 帮助 + 谁 + 做什么”。"},{"type":"mc","q":"读《在牛肚子里旅行》后，下面说法正确的是：","opts":["遇到危险要沉着冷静，用知识想办法","遇到危险只能大哭","牛只有两个胃","红头是自己爬出牛肚子的"],"ans":0,"exp":"牛有四个胃；青头用知识帮红头脱险，告诉我们遇事冷静、用知识解决。"}]}]},{"id":"u5","tag":"第五单元","title":"留心观察","icon":"🐦","stations":[{"items":[{"type":"mc","q":"“翠鸟”的“翠”的部首是：","opts":["羽","卒","耳","手"],"ans":0,"exp":"“翠”是上下结构，部首是“羽”。"},{"type":"mc","q":"“蒲公英”的“蒲”的部首是：","opts":["艹","氵","甫","扌"],"ans":0,"exp":"“蒲”是上下结构，草字头。"},{"type":"mc","q":"下列词语书写完全正确的一项是：","opts":["玩耍  观察","玩要  观察","玩耍  观查","玩要  观查"],"ans":0,"exp":"玩耍、观察。"},{"type":"mc","q":"多音字“假”：“放假、假日”读 jià；“真假、假如”读 jiǎ。“放假”的“假”读：","opts":["jià","jiǎ","jiā","jiá"],"ans":0,"exp":"“放假、假日”读 jià；“真假、假如”读 jiǎ。"}]},{"items":[{"type":"mc","q":"“美丽”的近义词是：","opts":["漂亮","丑陋","难看","平凡"],"ans":0,"exp":"美丽—漂亮。"},{"type":"mc","q":"“合拢”的反义词是：","opts":["张开","关闭","收拢","集中"],"ans":0,"exp":"合拢—张开。"},{"type":"mc","q":"“一本正经”的意思是：","opts":["形容态度庄重严肃，郑重其事","形容非常开心","形容很胡乱","形容速度很快"],"ans":0,"exp":"一本正经：形容很规矩、很庄重。"}]},{"items":[{"type":"mc","q":"“蒲公英的花就像我们的手掌，可以张开、合上。”这句话用了什么修辞手法？","opts":["比喻","拟人","夸张","排比"],"ans":0,"exp":"把蒲公英的花比作手掌，是比喻。"},{"type":"mc","q":"“它一下子冲进水里，不见了。可是，没一会儿，它飞起来了，红色的长嘴衔着一条小鱼。”这里主要用了什么描写？","opts":["动作描写","语言描写","心理描写","外貌描写"],"ans":0,"exp":"“冲、飞、衔”一连串动作写出翠鸟捕鱼技术高超。"}]},{"items":[{"type":"mc","q":"《我爱故乡的杨梅》一课，作者是从哪几个方面写杨梅的？","opts":["外形、颜色、味道","形状、声音、气味","名字、价格、产地","花、叶、果实"],"ans":0,"exp":"习作例文从外形、颜色、味道写杨梅，还写出变化。"},{"type":"mc","q":"习作《我们眼中的缤纷世界》要求我们：","opts":["留心观察，把观察到的事物或场景写清楚","抄写课文","写想象中的未来","只写自己的名字"],"ans":0,"exp":"本单元习作要求细致观察，写出事物的特点和变化。"}]},{"items":[{"type":"mc","q":"《搭船的鸟》中，“搭船的鸟”指的是：","opts":["翠鸟","麻雀","燕子","啄木鸟"],"ans":0,"exp":"文中搭船的小鸟是翠鸟。"},{"type":"mc","q":"《搭船的鸟》中，作者主要从哪两方面观察翠鸟？","opts":["外形和捕鱼时的动作","声音和气味","住的地方和食物","飞行高度和速度"],"ans":0,"exp":"先写翠鸟外形（羽毛、嘴巴、翅膀），再写捕鱼动作。"},{"type":"mc","q":"《金色的草地》中，草地颜色发生变化的原因是：","opts":["蒲公英的花会张开、合拢","太阳把草地晒黄了","草地被涂上了颜料","雨水把草地染黄了"],"ans":0,"exp":"蒲公英花瓣张开时草地呈金色，合拢时呈绿色。"},{"type":"mc","q":"《金色的草地》一文告诉我们：","opts":["只要仔细观察，就能发现大自然的秘密","草地每天都会变色","蒲公英只长在草地上","金色草地比绿色好看"],"ans":0,"exp":"早上和傍晚绿色、中午金色，是仔细观察发现的。"}]},{"items":[{"type":"order","tokens":["发现","我","金色的","草地","是","。"],"ans":"我发现草地是金色的。","exp":"“我 + 发现 + 什么”。"},{"type":"order","tokens":["真","我家","可爱","的小狗","。"],"ans":"我家的小狗真可爱。","exp":"“谁 + 真 + 怎么样”。"},{"type":"mc","q":"下面哪一项不是细致观察时可以用到的方法？","opts":["只用眼睛看，不用别的感官","用眼睛看颜色、形状","用耳朵听声音","用手摸一摸感觉"],"ans":0,"exp":"观察可以调动多种感官：看、听、闻、摸等。"}]}]},{"id":"u6","tag":"第六单元","title":"祖国山河","icon":"🏞️","stations":[{"items":[{"type":"mc","q":"“富饶”的“饶”读音是：","opts":["ráo","yáo","rǎo","xiāo"],"ans":0,"exp":"饶读 ráo，富饶就是物产多、财富多。"},{"type":"mc","q":"“瑰丽”的“瑰”读音是：","opts":["guī","guì","kuī","guǐ"],"ans":0,"exp":"瑰读 guī，瑰丽无比。"},{"type":"mc","q":"下列词语书写完全正确的一项是：","opts":["威武  懒洋洋","威伍  懒洋洋","威武  濑洋洋","威五  懒洋洋"],"ans":0,"exp":"威武、懒洋洋。"},{"type":"mc","q":"“数不清”的“数”读音是：","opts":["shǔ","shù","shuò","shuō"],"ans":0,"exp":"数（shǔ）表示一个一个地数；数学（shù）。"}]},{"items":[{"type":"mc","q":"“富饶”的近义词是：","opts":["富足","贫穷","荒凉","简单"],"ans":0,"exp":"富饶—富足（物产丰富）。"},{"type":"mc","q":"“五光十色”的意思是：","opts":["形容色彩鲜艳，式样繁多","只有一种颜色","非常黑暗","形容声音大"],"ans":0,"exp":"五光十色形容色彩鲜艳、样子多。"},{"type":"mc","q":"“物产丰富”的“丰富”的近义词是：","opts":["丰盛","贫乏","稀少","简单"],"ans":0,"exp":"丰富—丰盛、充足。"}]},{"items":[{"type":"mc","q":"“海底的岩石上长着各种各样的珊瑚，有的像绽开的花朵，有的像分枝的鹿角。”这句话用了什么修辞？","opts":["比喻和排比","拟人和夸张","反问和设问","对比"],"ans":0,"exp":"把珊瑚比作花朵、鹿角，并用“有的……有的……”构成排比。"},{"type":"mc","q":"“小兴安岭一年四季景色诱人，是一座美丽的大花园，也是一座巨大的宝库。”这句话是全文的：","opts":["总结句（中心句）","过渡句","开头总起句","反问句"],"ans":0,"exp":"结尾句总结全文，点明小兴安岭美丽、富饶。"}]},{"items":[{"type":"mc","q":"《早发白帝城》的作者是：","opts":["李白","杜甫","苏轼","刘禹锡"],"ans":0,"exp":"《早发白帝城》作者是唐代李白。"},{"type":"mc","q":"“两岸猿声啼不住，________” 横线上应填：","opts":["轻舟已过万重山","千里江陵一日还","朝辞白帝彩云间","孤帆一片日边来"],"ans":0,"exp":"朝辞白帝彩云间，千里江陵一日还。两岸猿声啼不住，轻舟已过万重山。"}]},{"items":[{"type":"mc","q":"《富饶的西沙群岛》作者按什么顺序来写？","opts":["总—分—总：海面→海底→海岛","时间顺序：春夏秋冬","由近到远：校园→公园","按事情发展顺序"],"ans":0,"exp":"课文总起“风景优美，物产丰富”，分写海水、海底、海岛，最后总结。"},{"type":"mc","q":"《海滨小城》主要写了小城的哪些地方？","opts":["海上、海边、庭院、街道、公园","学校、商店、医院","春天、夏天、秋天、冬天","高山、草原、沙漠"],"ans":0,"exp":"课文按海上—海边—庭院—街道—公园的顺序写小城。"},{"type":"mc","q":"《美丽的小兴安岭》是按什么顺序描写小兴安岭的？","opts":["春、夏、秋、冬四季顺序","由远到近的顺序","从上到下的顺序","按游览路线顺序"],"ans":0,"exp":"按四季顺序，写出小兴安岭一年四季的美丽景色。"},{"type":"mc","q":"《香港，璀璨的明珠》主要从哪几个方面介绍香港？","opts":["万国市场、美食天堂、旅游胜地","人口、面积、气候","学校、医院、商场","历史、文化、交通"],"ans":0,"exp":"课文从万国市场、美食天堂、旅游胜地三方面介绍香港的繁华美丽。"}]},{"items":[{"type":"order","tokens":["西沙群岛","风景","优美","，","物产","丰富","。"],"ans":"西沙群岛风景优美，物产丰富。","exp":"课文中心句。"},{"type":"order","tokens":["小兴安岭","是","一座","美丽","的","大花园","。"],"ans":"小兴安岭是一座美丽的大花园。","exp":"结尾总结句。"},{"type":"mc","q":"“香港，璀璨的明珠”中把香港比作：","opts":["一颗璀璨的明珠","一座大花园","一座宝库","一条巨龙"],"ans":0,"exp":"把香港比作璀璨的明珠，突出它的美丽繁华。"}]}]},{"id":"u7","tag":"第七单元","title":"大自然的奥秘","icon":"🎵","stations":[{"items":[{"type":"mc","q":"“鹿柴”的“柴”读音是：","opts":["zhài","chái","zài","cái"],"ans":0,"exp":"“鹿柴”的“柴”读 zhài（同“寨”）。"},{"type":"mc","q":"“音乐家”的“乐”读：","opts":["yuè","lè","yào","luò"],"ans":0,"exp":"音乐（yuè）；快乐（lè）。"},{"type":"mc","q":"下列词语书写完全正确的一项是：","opts":["演奏  雄伟","演凑  雄伟","演奏  雄威","演奏  熊伟"],"ans":0,"exp":"演奏、雄伟。"},{"type":"mc","q":"“呢喃细语”的“喃”读音是：","opts":["nán","nǎn","lán","nàn"],"ans":0,"exp":"呢喃细语：形容小声说话的声音，喃读 nán。"}]},{"items":[{"type":"mc","q":"“雄伟”的近义词是：","opts":["雄壮","渺小","柔软","安静"],"ans":0,"exp":"雄伟—雄壮。"},{"type":"mc","q":"“温柔”的反义词是：","opts":["粗暴","温和","柔和","体贴"],"ans":0,"exp":"温柔—粗暴。"},{"type":"mc","q":"“呢喃细语”形容的是：","opts":["小声说话的声音","巨大的响声","欢快的歌声","猛烈的风声"],"ans":0,"exp":"呢喃细语：形容小声说话或轻柔的声音。"}]},{"items":[{"type":"mc","q":"“风，是大自然的音乐家，他会在森林里演奏他的手风琴。”这句话用了什么修辞？","opts":["比喻和拟人","夸张和反问","对比和排比","设问"],"ans":0,"exp":"把风当作人来写是拟人；把风声比作手风琴声是比喻。"},{"type":"mc","q":"“当微风拂过，那声音轻轻柔柔的，好像呢喃细语”写出了风声的什么特点？","opts":["轻柔","雄伟","急促","嘈杂"],"ans":0,"exp":"把微风的声音比作呢喃细语，写出轻柔温和。"}]},{"items":[{"type":"mc","q":"《望天门山》的作者是：","opts":["李白","王维","苏轼","刘禹锡"],"ans":0,"exp":"《望天门山》作者是唐代李白。"},{"type":"mc","q":"“欲把西湖比西子，________” 横线上应填：","opts":["淡妆浓抹总相宜","山色空蒙雨亦奇","水光潋滟晴方好","孤帆一片日边来"],"ans":0,"exp":"《饮湖上初晴后雨》：水光潋滟晴方好，山色空蒙雨亦奇。欲把西湖比西子，淡妆浓抹总相宜。"}]},{"items":[{"type":"mc","q":"《大自然的声音》一课，作者围绕哪句话来写？","opts":["大自然有许多美妙的声音","风是大自然的音乐家","水也是大自然的音乐家","动物是大自然的歌手"],"ans":0,"exp":"全文总起句：“大自然有许多美妙的声音。”"},{"type":"mc","q":"《大自然的声音》中，写“水”是大自然的音乐家时，提到小雨滴玩的是：","opts":["打击乐器","手风琴","钢琴","笛子"],"ans":0,"exp":"小雨滴敲敲打打，玩打击乐器，像一场热闹的音乐会。"},{"type":"mc","q":"《读不完的大书》中，“大书”指的是：","opts":["大自然","课本","字典","故事书"],"ans":0,"exp":"大自然的万事万物就像一本读不完的大书。"},{"type":"mc","q":"《鹿柴》中“空山不见人，但闻人语响”写出了山林怎样的特点？","opts":["幽静","热闹","荒凉","危险"],"ans":0,"exp":"以“人语响”反衬山林的寂静。"}]},{"items":[{"type":"order","tokens":["是","风","的","大自然","音乐家","。"],"ans":"风是大自然的音乐家。","exp":"课文中的中心句。"},{"type":"order","tokens":["大自然","有","许多","美妙","的","声音","。"],"ans":"大自然有许多美妙的声音。","exp":"全文总起句。"},{"type":"mc","q":"《鹿柴》的作者是：","opts":["王维","李白","苏轼","杜牧"],"ans":0,"exp":"《鹿柴》作者是唐代王维。"}]}]},{"id":"u8","tag":"第八单元","title":"榜样与品质","icon":"🌟","stations":[{"items":[{"type":"mc","q":"《司马光》中“瓮”的正确读音是：","opts":["wèng","wēng","wòng","gāng"],"ans":0,"exp":"瓮（wèng）：一种口小肚大的陶器（水缸）。"},{"type":"mc","q":"“众皆弃去”的“皆”读音和意思是：","opts":["jiē，全、都","jiē，一起走","jié，结束","xié，都"],"ans":0,"exp":"皆读 jiē，意思是“全、都”。"},{"type":"mc","q":"下列词语中没有错别字的一项是：","opts":["镇定  危险","振定  危险","镇定  危俭","阵定  危险"],"ans":0,"exp":"镇定、危险书写正确。"},{"type":"mc","q":"“足跌没水中”的“没”读音是：","opts":["mò","méi","mó","mèi"],"ans":0,"exp":"“没（mò）水中”指沉入水里。"}]},{"items":[{"type":"mc","q":"“镇定”的近义词是：","opts":["冷静","慌张","害怕","焦急"],"ans":0,"exp":"镇定—冷静。"},{"type":"mc","q":"“恳求”的近义词是：","opts":["请求","命令","拒绝","批评"],"ans":0,"exp":"恳求—请求（诚恳地请求）。"},{"type":"mc","q":"“一定要争气”中的“争气”表示：","opts":["努力争取，不甘落后","争吵","争夺东西","争论"],"ans":0,"exp":"“争气”：发愤图强，不甘落后。"}]},{"items":[{"type":"mc","q":"“一群孩子在庭院里玩耍，一个孩子爬上大水缸，失足掉进水里。”对应的文言文原句是：","opts":["群儿戏于庭，一儿登瓮，足跌没水中。","众皆弃去，光持石击瓮破之。","水迸，儿得活。","空山不见人，但闻人语响。"],"ans":0,"exp":"原句：群儿戏于庭，一儿登瓮，足跌没水中。"},{"type":"mc","q":"《手术台就是阵地》中“手术台就是阵地”的意思是：","opts":["白求恩把抢救伤员当作战斗，坚守岗位","手术台和阵地一样大","白求恩在战场上打仗","手术台就在阵地上"],"ans":0,"exp":"比喻白求恩把手术台当作战场，坚守岗位、舍生忘死。"}]},{"items":[{"type":"mc","q":"“仁者爱人，有礼者敬人。”出自：","opts":["《孟子》","《论语》","《墨子》","《荀子》"],"ans":0,"exp":"语文园地八：仁者爱人，有礼者敬人。——《孟子》。"},{"type":"mc","q":"“与人善言，暖于布帛；________” 横线上应填：","opts":["伤人以言，深于矛戟","伤人以言，痛于刀枪","恶语伤人，冻于冰雪","伤人之语，重于泰山"],"ans":0,"exp":"与人善言，暖于布帛；伤人以言，深于矛戟。——《荀子》"}]},{"items":[{"type":"mc","q":"《司马光》中，司马光救人的办法是：","opts":["拿起石头砸破水缸，让水流出来","大声哭喊叫人","爬进水缸拉人","把水缸推倒"],"ans":0,"exp":"“光持石击瓮破之，水迸，儿得活。”"},{"type":"mc","q":"《一定要争气》写的是谁的故事？","opts":["童第周","司马光","白求恩","赵一曼"],"ans":0,"exp":"写童第周发奋读书、为祖国争光的故事。"},{"type":"mc","q":"《手术台就是阵地》中的主人公是：","opts":["白求恩","童第周","赵一曼","司马光"],"ans":0,"exp":"白求恩大夫在战场上坚守手术台，抢救伤员。"},{"type":"mc","q":"《一个粗瓷大碗》中，赵一曼把高粱米饭让给战士，自己吃野菜粥，说明她：","opts":["关心战友、同甘共苦","很挑食","不喜欢吃饭","害怕战士"],"ans":0,"exp":"体现她关爱战友、艰苦朴素、与战士同甘共苦。"}]},{"items":[{"type":"order","tokens":["拿起","司马光","石头","砸破","了","水缸","。"],"ans":"司马光拿起石头砸破了水缸。","exp":"《司马光》的故事。"},{"type":"order","tokens":["白求恩","坚守","手术台","，","抢救","伤员","。"],"ans":"白求恩坚守手术台，抢救伤员。","exp":"《手术台就是阵地》的内容。"},{"type":"mc","q":"“众皆弃去，光持石击瓮破之，水迸，儿得活。”句中“迸”的意思是：","opts":["涌出","跳起","破裂","喷火"],"ans":0,"exp":"迸：涌出。水迸，水从破口涌出。"}]}]}];
+const AUDIO_SRC = {};
+const SAY = JSON.parse(document.getElementById('say-map').textContent);
+
+const STATIONS = [
+  {name:'字词岛', icon:'🖋️', desc:'字音、字形、多音字、易错字'},
+  {name:'词语岛', icon:'📚', desc:'词义、近反义词、词语积累'},
+  {name:'句子岛', icon:'✏️', desc:'修辞、句式、标点'},
+  {name:'积累岛', icon:'📜', desc:'古诗、日积月累、知识积累'},
+  {name:'课文岛', icon:'📖', desc:'课文内容、作者、中心'},
+  {name:'挑战岛', icon:'👾', desc:'词语排句子 + 综合挑战'}
+];
+const TOTAL_STATIONS = 48; // 8 units x 6
+const SAVE_KEY = 'chineseAdv_u3book_v1';
+
+const $ = id => document.getElementById(id);
+const CN = ['一','二','三','四','五','六'];
+
+/* ---------- 状态 ---------- */
+let state = {stars:0, unlocked:0, best:{}};
+function loadState(){
+  try{ state = Object.assign({stars:0, unlocked:0, best:{}}, JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')); }catch(e){}
+  if(!state.best) state.best = {};
+}
+function saveState(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){} }
+function addStars(n){ state.stars += n; $('starCount').textContent = state.stars; saveState(); }
+
+/* ---------- 工具 ---------- */
+function normLetter(s){
+  s = String(s||'').replace(/[^a-zA-Z]/g,'');
+  if(!s) return '';
+  return s[s.length-1].toLowerCase();
+}
+function normSent(s){
+  return String(s||'').replace(/\s+/g,'').toLowerCase();
+}
+let audioCtx = null;
+function sfx(type){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const ctx=audioCtx, osc=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime;
+    osc.connect(g); g.connect(ctx.destination);
+    if(type==='correct'){
+      osc.type='sine';
+      osc.frequency.setValueAtTime(523,t);
+      osc.frequency.setValueAtTime(659,t+.09);
+      osc.frequency.setValueAtTime(784,t+.18);
+      g.gain.setValueAtTime(.13,t); g.gain.exponentialRampToValueAtTime(.01,t+.42);
+      osc.start(t); osc.stop(t+.42);
+    }else if(type==='wrong'){
+      osc.type='triangle';
+      osc.frequency.setValueAtTime(220,t); osc.frequency.setValueAtTime(160,t+.14);
+      g.gain.setValueAtTime(.11,t); g.gain.exponentialRampToValueAtTime(.01,t+.3);
+      osc.start(t); osc.stop(t+.3);
+    }else{
+      osc.type='sine'; osc.frequency.setValueAtTime(620,t);
+      g.gain.setValueAtTime(.07,t); g.gain.exponentialRampToValueAtTime(.01,t+.1);
+      osc.start(t); osc.stop(t+.1);
+    }
+  }catch(e){}
+}
+let curAudio = null;
+function playKey(k){
+  const src = AUDIO_SRC[k];
+  if(!src) return;
+  try{
+    if(curAudio){ try{ curAudio.pause(); curAudio.currentTime=0; }catch(e){} }
+    curAudio = new Audio(src);
+    const p = curAudio.play();
+    if(p && p.catch) p.catch(()=>{ ttsSay(SAY[k]||''); });
+  }catch(e){ ttsSay(SAY[k]||''); }
+}
+function ttsSay(text){
+  if(!text || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang='en-US'; u.rate=.82;
+    setTimeout(()=>{ try{ speechSynthesis.speak(u); }catch(e){} }, 60);
+  }catch(e){}
+}
+function confetti(){
+  const layer = $('confettiLayer');
+  const chars = ['⭐','🎉','🌈','🎈','✨','🍬','🌟'];
+  for(let i=0;i<30;i++){
+    const s = document.createElement('span');
+    s.className = 'confetti'; s.textContent = chars[Math.floor(Math.random()*chars.length)];
+    s.style.left = Math.random()*100+'%';
+    s.style.animationDuration = (1.7+Math.random()*1.4)+'s';
+    s.style.animationDelay = (Math.random()*.4)+'s';
+    layer.appendChild(s);
+    setTimeout(()=>s.remove(), 3500);
+  }
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+let autoTimer=null, autoTick=null;
+function cancelAuto(){
+  if(autoTimer){ clearTimeout(autoTimer); autoTimer=null; }
+  if(autoTick){ clearInterval(autoTick); autoTick=null; }
+}
+
+/* ---------- 首页 / 单元页 ---------- */
+function unitKey(u,s){ return UNITS[u].id + '-' + s; }
+function unitStars(u){
+  let n = 0;
+  for(let s=0;s<STATIONS.length;s++){ const b = state.best[unitKey(u,s)]; if(b) n += b.correct; }
+  return n;
+}
+function unitDoneCount(u){
+  let n = 0;
+  for(let s=0;s<STATIONS.length;s++){ if(state.best[unitKey(u,s)]) n++; }
+  return n;
+}
+function renderHome(){
+  loadState();
+  $('starCount').textContent = state.stars;
+  let doneStations = 0;
+  for(let u=0;u<UNITS.length;u++) for(let s=0;s<6;s++) if(state.best[unitKey(u,s)]) doneStations++;
+  $('doneCount').textContent = doneStations;
+  $('unitList').innerHTML = UNITS.map((u, ui)=>{
+    const firstG = ui*6;
+    const locked = false;
+    const done = unitDoneCount(ui);
+    const dots = STATIONS.map((st, si)=>{
+      const b = state.best[unitKey(ui,si)];
+      const open = si === 0 || !!state.best[unitKey(ui,si-1)];
+      const cls = b ? 'done' : (open ? 'open' : '');
+      return `<span class="dot ${cls}">${b ? '✓' : (open ? '▶' : '🔒')}</span>`;
+    }).join('');
+    return `<button class="ucard ${locked?'locked':''} ${done===6?'done':''}" data-unit="${ui}" ${locked?'disabled':''}>
+      <div class="uicon">${u.icon}</div>
+      <div class="uinfo">
+        <div class="uname">${u.tag} · ${u.title}</div>
+        <div class="udesc">6 站 · 字词/词语/句子/积累/课文/挑战 · ${done}/6 站</div>
+        <div class="udots">${dots}</div>
+        <div class="ustars">${unitStars(ui)>0 ? '⭐ '+unitStars(ui)+' 星' : (locked ? '🔒 先通过上一单元' : '✨ 等待挑战')}</div>
+      </div>
+      <div class="uarrow">${locked?'🔒':'▶'}</div>
+    </button>`;
+  }).join('');
+  document.querySelectorAll('[data-unit]').forEach(b=>{
+    b.onclick = () => { if(b.disabled) return; sfx('click'); renderUnit(+b.dataset.unit); };
+  });
+}
+let curUnitIdx = 0;
+function renderUnit(ui){
+  curUnitIdx = ui;
+  const u = UNITS[ui];
+  $('unitTitle').textContent = `${u.tag} · ${u.title} ${u.icon}`;
+  $('stationList').innerHTML = STATIONS.map((st, si)=>{
+    const g = ui*6 + si;
+    const locked = si > 0 && !state.best[unitKey(ui, si-1)];
+    const b = state.best[unitKey(ui,si)];
+    const total = u.stations[si].items.length;
+    const bestTxt = b ? `最佳 ${b.correct}/${b.total} ⭐` : (locked ? '🔒 先完成上一站' : '✨ 等待挑战');
+    const dot = b ? '✓' : (locked ? '🔒' : '▶');
+    return `<button class="scard ${locked?'locked':''} ${b?'done':''}" data-g="${g}" ${locked?'disabled':''}>
+      <div class="sicon">${st.icon}</div>
+      <div class="sinfo">
+        <div class="sname">第${si+1}站 · ${st.name}（${total} 题）</div>
+        <div class="sdesc">${st.desc}</div>
+        <div class="sbest">${bestTxt}</div>
+      </div>
+      <div class="sgo">${dot}</div>
+    </button>`;
+  }).join('');
+  document.querySelectorAll('[data-g]').forEach(b=>{
+    b.onclick = () => { if(b.disabled) return; sfx('click'); startStation(+b.dataset.g); };
+  });
+  showScreen('screen-unit');
+}
+
+/* ---------- 答题 ---------- */
+let cur = null; // {g,u,s,items,qi,correct,locked,starsBefore}
+
+function startStation(g){
+  cancelAuto();
+  if(g > TOTAL_STATIONS-1) g = TOTAL_STATIONS-1;
+  const u = Math.floor(g/6), s = g%6;
+  const unit = UNITS[u], station = STATIONS[s];
+  cur = { g, u, s, items: unit.stations[s].items, qi: 0, correct: 0, locked: false, starsBefore: state.stars };
+  $('gameTitle').textContent = `第${u+1}单元 · 第${s+1}站 ${station.name}`;
+  renderQuestion();
+  showScreen('screen-game');
+}
+
+function setProgress(curNo, total){
+  $('progressFill').style.width = Math.round((curNo)/total*100) + '%';
+  $('qCount').textContent = `${curNo}/${total}`;
+}
+
+function feedback(html, ok){
+  const el = $('feedback');
+  if(!el) return;
+  el.className = 'feedback ' + (ok ? 'ok' : 'no');
+  el.innerHTML = html;
+}
+
+function advance(delay){
+  setTimeout(()=>{
+    if(!cur) return;
+    cur.qi++;
+    cur.locked = false;
+    if(cur.qi >= cur.items.length) finishStation();
+    else renderQuestion();
+  }, delay);
+}
+
+function renderQuestion(){
+  cur.locked = false;
+  const it = cur.items[cur.qi];
+  setProgress(cur.qi+1, cur.items.length);
+  const body = $('qbody');
+  const num = cur.qi + 1;
+
+  let html = '';
+  if(it.passage) html += `<div class="passage">${it.passage}</div>`;
+  let audioBtn = '';
+  if(it.audio) audioBtn = `<button class="playbtn" id="playBtn">🔊 听录音</button>`;
+
+  if(it.type === 'neighbors'){
+    html += `<div class="qtag">第 ${num} 题</div>
+      <div class="qtext">写出下面字母的左邻右舍（大小写都可以）</div>
+      <div class="nbr">
+        <input class="nin" id="nb0" maxlength="2" autocomplete="off" spellcheck="false">
+        <b class="nletter">${it.letter}</b>
+        <input class="nin" id="nb1" maxlength="2" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="actions"><button class="btn green" id="checkBtn">检查 ✓</button></div>
+      <div class="feedback" id="feedback"></div>`;
+    body.innerHTML = html;
+    const check = ()=>{
+      if(cur.locked) return;
+      const b = $('nb0').value.trim(), a = $('nb1').value.trim();
+      if(!b || !a){ feedback('两边都要填哦～', false); return; }
+      cur.locked = true;
+      const ok = normLetter(b) === normLetter(it.before) && normLetter(a) === normLetter(it.after);
+      $('nb0').classList.add(normLetter(b)===normLetter(it.before) ? 'nok' : 'nbad');
+      $('nb1').classList.add(normLetter(a)===normLetter(it.after) ? 'nok' : 'nbad');
+      if(ok){ sfx('correct'); cur.correct++; addStars(1); feedback('✓ 答对了！⭐<span class="exp">'+(it.exp||'')+'</span>', true); advance(1000); }
+      else{ sfx('wrong'); feedback(`✗ 正确答案：${it.before} , ${it.after}<span class="exp">${it.exp||''}</span>`, false); advance(1900); }
+    };
+    $('checkBtn').onclick = check;
+    $('nb0').addEventListener('keydown', e=>{ if(e.key==='Enter') $('nb1').focus(); });
+    $('nb1').addEventListener('keydown', e=>{ if(e.key==='Enter') check(); });
+    return;
+  }
+
+  if(it.type === 'order'){
+    html += `<div class="qtag">第 ${num} 题 · 连词成句</div>
+      <div class="qtext">点下面的单词，按顺序组成正确的句子</div>
+      <div class="orderzone">
+        <div class="answerline" id="answerLine"><span class="placeholder">点单词来造句…</span></div>
+        <div class="tokens" id="tokens">${it.tokens.map((t,i)=>`<button class="tok" data-ti="${i}">${t}</button>`).join('')}</div>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="clearBtn">清空</button>
+        <button class="btn green" id="checkBtn">检查 ✓</button>
+      </div>
+      <div class="feedback" id="feedback"></div>`;
+    body.innerHTML = html;
+    let picked = [];
+    const refresh = ()=>{
+      const zone = $('answerLine');
+      zone.innerHTML = picked.length
+        ? picked.map(ti=>`<button class="tok ansTok" data-ti="${ti}">${it.tokens[ti]}</button>`).join('')
+        : '<span class="placeholder">点单词来造句…</span>';
+      document.querySelectorAll('#tokens .tok').forEach(b=>b.classList.toggle('used', picked.includes(+b.dataset.ti)));
+      zone.querySelectorAll('.ansTok').forEach(b=>{
+        b.onclick = ()=>{
+          if(cur.locked) return;
+          picked = picked.filter(x=>x !== +b.dataset.ti);
+          refresh();
+        };
+      });
+    };
+    document.querySelectorAll('#tokens .tok').forEach(b=>{
+      b.onclick = ()=>{
+        if(cur.locked) return;
+        const ti = +b.dataset.ti;
+        if(picked.includes(ti)) return;
+        picked.push(ti);
+        sfx('click'); refresh();
+      };
+    });
+    $('clearBtn').onclick = ()=>{ if(cur.locked) return; picked = []; refresh(); sfx('click'); };
+    $('checkBtn').onclick = ()=>{
+      if(cur.locked) return;
+      if(!picked.length){ feedback('先点单词造一个句子吧～', false); return; }
+      cur.locked = true;
+      const sent = picked.map(ti=>it.tokens[ti]).join(' ');
+      const ok = normSent(sent) === normSent(it.ans);
+      if(ok){ sfx('correct'); cur.correct++; addStars(1); feedback('✓ 拼对啦！⭐<span class="exp">'+(it.exp||'')+'</span>', true); advance(1200); }
+      else{ sfx('wrong'); feedback(`✗ 正确答案：${it.ans}<span class="exp">${it.exp||''}</span>`, false); advance(2100); }
+    };
+    return;
+  }
+
+  // 选择题（mc）：词汇/不同类/语法/交际/听力/阅读判断
+  html += `<div class="qtag">第 ${num} 题</div>`;
+  if(audioBtn) html += `<div>${audioBtn}</div>`;
+  if(it.q) html += `<div class="qtext">${it.q}</div>`;
+  html += `<div class="opts" id="opts">${it.opts.map((o,i)=>`<button class="opt" data-i="${i}"><i>${'ABCD'[i]}.</i>${o}</button>`).join('')}</div>
+    <div class="feedback" id="feedback"></div>`;
+  body.innerHTML = html;
+
+  if(it.audio){
+    $('playBtn').onclick = ()=> playKey(it.audio);
+    setTimeout(()=>{ try{ playKey(it.audio); }catch(e){} }, 250);
+  }
+  document.querySelectorAll('#opts .opt').forEach(btn=>{
+    btn.onclick = ()=>{
+      if(cur.locked) return;
+      cur.locked = true;
+      const i = +btn.dataset.i;
+      const ok = i === it.ans;
+      const say = it.audio ? `听力原文：${SAY[it.audio]||''}。 ` : '';
+      document.querySelectorAll('#opts .opt').forEach(b=>{
+        const bi = +b.dataset.i;
+        if(bi === it.ans) b.classList.add('right');
+        else if(bi === i) b.classList.add('wrong');
+        else b.classList.add('dim');
+      });
+      if(ok){ sfx('correct'); cur.correct++; addStars(1); feedback(`✓ 答对啦！⭐<span class="exp">${say}${it.exp||''}</span>`, true); advance(1000); }
+      else{ sfx('wrong'); feedback(`✗ 正确答案：${'ABCD'[it.ans]}. ${it.opts[it.ans]}<span class="exp">${say}${it.exp||''}</span>`, false); advance(2000); }
+    };
+  });
+}
+
+/* ---------- 站结算 ---------- */
+function finishStation(){
+  cancelAuto();
+  const u = cur.u, s = cur.s, g = cur.g;
+  const total = cur.items.length;
+  const correct = cur.correct;
+  const key = unitKey(u, s);
+  const prev = state.best[key];
+  if(!prev || correct > prev.correct) state.best[key] = {correct, total};
+  if(g < TOTAL_STATIONS-1) state.unlocked = Math.max(state.unlocked, g+1);
+  saveState();
+  renderHome();
+
+  const earned = state.stars - cur.starsBefore;
+  const perfect = correct === total;
+  const nextG = g + 1;
+  const isUnitEnd = (s === 5);
+  const isAllEnd = (g === TOTAL_STATIONS-1);
+  const hasNextInUnit = !isUnitEnd && g < TOTAL_STATIONS-1; // 同一单元内下一站：自动跳转
+  const hasNextUnit = isUnitEnd && !isAllEnd;               // 下一单元：按钮手动选，不自动跳
+  let nextLabel = '';
+  if(hasNextInUnit){
+    nextLabel = `第${u+1}单元 · 第${s+2}站 ${STATIONS[s+1].name}`;
+  }
+  const title = isAllEnd ? '🎉 全部单元通关！' : (isUnitEnd ? `第${u+1}单元 · 通关成功！` : '本站通关！');
+  const emoji = perfect ? '🏆' : (isUnitEnd ? '🎊' : '🎉');
+  const msg = perfect ? '全对！太厉害了！' : (correct >= total*0.7 ? '真棒，掌握得不错！' : '完成啦，错的题再回看一眼哦～');
+
+  $('resultCard').innerHTML = `
+    <div class="resultemoji">${emoji}</div>
+    <div class="resulth">${title}</div>
+    <div class="resultsub">${UNITS[u].tag} ${UNITS[u].title} · 第${s+1}站 ${STATIONS[s].name} · ${msg}</div>
+    <div class="resultstats">
+      <div class="rstat"><b>${correct}/${total}</b><span>答对题数</span></div>
+      <div class="rstat"><b>+${earned}</b><span>本站获得⭐</span></div>
+      <div class="rstat"><b>${state.stars}</b><span>星星总数</span></div>
+    </div>
+    <div class="resultactions">
+      ${hasNextInUnit ? `<button class="btn primary" id="btnNext">马上进入下一站 →</button>` : (hasNextUnit ? `<button class="btn primary" id="btnNextUnit">去下一单元 →</button>` : `<button class="btn green" id="btnHome">回到单元地图</button>`)}
+      <button class="btn ghost" id="btnRetry">再练一次</button>
+      <button class="btn ghost" id="btnMap">回地图</button>
+    </div>
+    ${hasNextInUnit ? `<div class="autohint"><span id="autoText">⏩ 3 秒后自动进入${nextLabel}</span><span class="bar"><i id="autoBar" style="width:100%;transition:width 3000ms linear"></i></span></div>` : ''}`;
+  showScreen('screen-result');
+  if(perfect || isUnitEnd || isAllEnd) confetti();
+
+  if(hasNextInUnit){
+    const AUTO_MS = 3000;
+    const bar = $('autoBar');
+    requestAnimationFrame(()=>{ if(bar) bar.style.width='0%'; });
+    let sec = 3;
+    autoTick = setInterval(()=>{
+      sec--;
+      const t = $('autoText');
+      if(t && sec > 0) t.textContent = `⏩ ${sec} 秒后自动进入${nextLabel}`;
+    }, 1000);
+    autoTimer = setTimeout(()=>{
+      cancelAuto();
+      startStation(nextG);
+    }, AUTO_MS);
+  }
+
+  if($('btnNext')) $('btnNext').onclick = ()=>{ sfx('click'); cancelAuto(); startStation(nextG); };
+  if($('btnNextUnit')) $('btnNextUnit').onclick = ()=>{ sfx('click'); cancelAuto(); startStation(nextG); };
+  $('btnRetry').onclick = ()=>{ sfx('click'); cancelAuto(); startStation(g); };
+  $('btnMap').onclick = ()=>{ sfx('click'); cancelAuto(); renderHome(); showScreen('screen-home'); };
+  if($('btnHome')) $('btnHome').onclick = ()=>{ sfx('click'); cancelAuto(); renderHome(); showScreen('screen-home'); };
+}
+
+/* ---------- 启动 ---------- */
+loadState();
+renderHome();
+$('btnGameBack').onclick = ()=>{ sfx('click'); cancelAuto(); renderUnit(cur ? cur.u : curUnitIdx); };
+$('btnUnitBack').onclick = ()=>{ sfx('click'); cancelAuto(); renderHome(); showScreen('screen-home'); };
+</script>
+</body>
+</html>
