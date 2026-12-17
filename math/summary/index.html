@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>北京版数学三年级上册 · 知识点汇总（新教材）</title>
+<style>
+  :root{ --ink:#2c3e50; --muted:#7b8ea3; --line:#e6eef6; --blue:#3f9cff; --green:#3fbf7f; --orange:#f5a623; --red:#e85c5c; --purple:#9a6bdd; --teal:#22b3a5; }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; color:var(--ink); background:linear-gradient(160deg,#e8f6ff,#eefbf3); line-height:1.65; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:960px; margin:0 auto; padding:0 16px 70px;}
+  header.hero{margin:18px 0 14px; border-radius:24px; padding:26px 26px 22px; color:#fff; position:relative; overflow:hidden; background:linear-gradient(135deg,#4ea8ff,#5fd3b4); box-shadow:0 10px 28px rgba(60,140,160,.22);}
+  header.hero .deco{position:absolute; right:18px; top:10px; font-size:64px; opacity:.85;}
+  header.hero h1{margin:0 0 6px; font-size:25px;}
+  header.hero p{margin:0; font-size:14px; opacity:.96;}
+  header.hero .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+  header.hero .meta span{background:rgba(255,255,255,.18); border-radius:999px; padding:4px 12px; font-size:12px; font-weight:600;}
+  nav.toc{position:sticky; top:0; z-index:10; margin:0 -16px 18px; padding:10px 16px; background:rgba(238,248,252,.94); backdrop-filter:blur(8px); display:flex; gap:8px; overflow-x:auto; -webkit-overflow-scrolling:touch; border-bottom:1px solid rgba(180,215,240,.4);}
+  nav.toc a{flex:none; text-decoration:none; color:#2f6284; font-size:13px; font-weight:700; background:#fff; border-radius:999px; padding:7px 13px; box-shadow:0 2px 8px rgba(80,130,170,.12);}
+  section.unit{background:#fff; border-radius:22px; padding:22px 22px 18px; margin-bottom:18px; box-shadow:0 8px 24px rgba(70,120,160,.1); border-top:6px solid var(--c,#3f9cff); scroll-margin-top:64px;}
+  .unit-head{display:flex; align-items:center; gap:12px; margin-bottom:4px; flex-wrap:wrap;}
+  .unit-tag{font-size:12px; font-weight:800; color:#fff; background:var(--c,#3f9cff); border-radius:999px; padding:3px 12px;}
+  .unit-head h2{margin:0; font-size:20px; color:#1f3b52;}
+  .unit-aim{color:var(--muted); font-size:13px; margin:4px 0 8px;}
+  h3.block{font-size:14px; margin:14px 0 8px; color:#243b52; display:flex; align-items:center; gap:6px;}
+  h3.block::before{content:""; width:4px; height:15px; border-radius:2px; background:var(--c,#3f9cff);}
+  ul.list{margin:4px 0; padding-left:20px; font-size:14px;}
+  ul.list li{margin:4px 0;}
+  ul.list b{color:#14507e;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{background:#f5f9fd; border:1px solid #e1ecf6; border-radius:10px; padding:4px 10px; font-size:13px;}
+  .chip b{color:#14507e;}
+  .chip i{font-style:normal; color:#8398ab; margin-left:4px;}
+  .warn{background:#fff8ee; border:1px solid #ffe2ba; border-radius:14px; padding:11px 14px; font-size:13.5px; margin-top:10px;}
+  .warn b{color:#d07818;}
+  .warn ul{margin:4px 0 0; padding-left:18px;} .warn li{margin:3px 0;}
+  .note{background:#f2fbf6; border:1px solid #cdeeda; border-radius:14px; padding:10px 14px; font-size:13px; margin-top:10px; color:#3d6b55;}
+  .formula{background:#f2f8ff; border:1px solid #cfe4fb; border-radius:12px; padding:8px 13px; font-size:14px; margin:6px 0; color:#14507e; font-weight:700; display:inline-block;}
+  table.grammar{width:100%; border-collapse:collapse; font-size:13.5px; background:#fff; border-radius:14px; overflow:hidden;}
+  table.grammar th, table.grammar td{padding:9px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top;}
+  table.grammar th{background:#f0f6fc; color:#2c4a66; font-size:13px; white-space:nowrap;}
+  table.grammar tr:last-child td{border-bottom:none;}
+  .tablewrap{overflow-x:auto;}
+  .check{list-style:none; padding:0; margin:8px 0 0; font-size:14px;}
+  .check li{padding:7px 0 7px 30px; position:relative; border-bottom:1px dashed #e3edf6;}
+  .check li:last-child{border-bottom:none;}
+  .check li::before{content:"✓"; position:absolute; left:0; top:6px; width:20px; height:20px; border-radius:50%; background:#e6f7ee; color:#22a866; font-size:12px; font-weight:800; text-align:center; line-height:20px;}
+  footer{text-align:center; font-size:12px; color:var(--muted); margin-top:26px; line-height:1.8;}
+  @media (max-width:600px){ header.hero h1{font-size:20px;} .unit-head h2{font-size:18px;} section.unit{padding:18px 16px 14px; border-radius:18px;} .chip{font-size:12.5px;} }
+  @media print{ body{background:#fff;} nav.toc{display:none;} header.hero{box-shadow:none;} section.unit{box-shadow:none; break-inside:avoid; page-break-inside:avoid;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="deco">🧮</div>
+  <h1>北京版数学 · 三年级上册 知识点汇总</h1>
+  <p>2024 全新教材（2026 秋使用）｜9 个单元 + 综合实践 + 总复习</p>
+  <div class="meta">
+    <span>✖️ 多位数乘一位数</span>
+    <span>➗ 多位数除以一位数</span>
+    <span>📏 千米·分米·毫米</span>
+    <span>📐 角</span>
+    <span>🖨 可打印</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#u1">一 乘法</a>
+  <a href="#u2">二 观察物体</a>
+  <a href="#u3">三 长度单位</a>
+  <a href="#u4">四 除法</a>
+  <a href="#u5">五 图形的运动</a>
+  <a href="#u6">六 数量关系</a>
+  <a href="#u7">七 角</a>
+  <a href="#u8">八 数据整理</a>
+  <a href="#u9">九 数学百花园</a>
+  <a href="#u10">☆ 时间管理者</a>
+  <a href="#tables">公式速查</a>
+  <a href="#review">复习清单</a>
+</nav>
+
+<section class="unit" id="u1" style="--c:#e85c5c">
+  <div class="unit-head"><span class="unit-tag">第一单元</span><h2>多位数乘一位数 ✖️</h2></div>
+  <div class="unit-aim">内容：口算乘法、笔算乘法、整理与复习。</div>
+  <h3 class="block">口算</h3>
+  <ul class="list">
+    <li><b>整十、整百数乘一位数</b>：先算前面的数相乘，再看后面有几个 0 就在积的末尾添几个 0。如 20×3=60（2 个十×3=6 个十）；300×4=1200（3 个百×4=12 个百）。</li>
+    <li><b>两位数乘一位数（不进位）</b>：12×4 → 10×4=40，2×4=8，40+8=48。</li>
+    <li><b>0 的乘法</b>：0 和任何数相乘都得 0；0 加任何数还得那个数。</li>
+  </ul>
+  <h3 class="block">笔算（多位数乘一位数）</h3>
+  <ul class="list">
+    <li>从<b>个位</b>乘起，用一位数依次去乘多位数的每一位。</li>
+    <li>哪一位乘得的积满几十，就向前一位<b>进几</b>；与哪一位相乘所得的积就写在那一位下面。</li>
+    <li><b>中间有 0</b>：0 乘一位数得 0，还要加上进上来的数。如 208×3：8×3=24 写 4 进 2；0×3+2=2；2×3=6 → 624。</li>
+    <li><b>末尾有 0</b>：如 150×4，先算 15×4=60，再在末尾添 0 得 600。</li>
+  </ul>
+  <div class="note">📐 估算：把多位数看作接近的整十、整百数再乘，如 198×4 ≈ 200×4=800。</div>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>进位容易忘加：26×3=78（十位 6+1=7），不是 68。</li>
+      <li>中间 0 的处理：208×3=624，不是 6024 也不是 6240。</li>
+      <li>“一个三位数乘一位数，积一定是三位数”错（如 200×5=1000）。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="unit" id="u2" style="--c:#9a6bdd">
+  <div class="unit-head"><span class="unit-tag">第二单元</span><h2>观察物体（一） 👀</h2></div>
+  <div class="unit-aim">内容：从前面、上面、侧面（不同位置）观察物体，辨认看到的形状。</div>
+  <ul class="list">
+    <li>从<b>不同位置</b>观察同一个物体，看到的形状<b>可能不同</b>，观察时要有序、全面。</li>
+    <li>正方体：每个面都是<b>正方形</b>；长方体：看到的面一般是<b>长方形</b>（特殊的有正方形）。</li>
+    <li>球：从任何方向看都是<b>圆形</b>；竖放的圆柱：从上面看是<b>圆形</b>，从前面、侧面看是<b>长方形</b>。</li>
+    <li>由小正方体搭成的立体图形：从前面看数“正对着的每一列有几个”，从上面看数“底下一排排几个”，从侧面看数“排与排”。</li>
+    <li>一个正方体放在桌上，同一位置最多能同时看到 <b>3 个面</b>。</li>
+  </ul>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>“从前面和后面看到的形状一定相同”错——前后是相对的面，形状可能不同。</li>
+      <li>排成一行的 4 个小正方体：从前面、上面都看到 4 个排成一行，但从侧面只看到 1 个。</li>
+      <li>只从一个方向看，往往只能看到物体的一部分，要多个方向观察才全面。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="unit" id="u3" style="--c:#f5a623">
+  <div class="unit-head"><span class="unit-tag">第三单元</span><h2>认识千米、分米和毫米 📏</h2></div>
+  <div class="unit-aim">内容：认识千米、分米、毫米，掌握长度单位之间的进率。</div>
+  <h3 class="block">单位换算（必背）</h3>
+  <div class="formula">1 千米 = 1000 米　｜　1 米 = 10 分米　｜　1 分米 = 10 厘米　｜　1 厘米 = 10 毫米</div>
+  <div class="formula">1 米 = 100 厘米 = 1000 毫米　｜　1 分米 = 100 毫米</div>
+  <h3 class="block">单位选择（结合生活经验）</h3>
+  <div class="chips">
+    <span class="chip"><b>千米</b><i>两城市距离、公路、飞机航程</i></span>
+    <span class="chip"><b>米</b><i>楼房高、操场跑道、步行速度</i></span>
+    <span class="chip"><b>分米</b><i>课桌高、一步长、桌腿</i></span>
+    <span class="chip"><b>厘米</b><i>课桌高、身高、铅笔长</i></span>
+    <span class="chip"><b>毫米</b><i>硬币厚度、银行卡厚度</i></span>
+  </div>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>容易把“千米”与“米”进率记成 100：1 千米 = <b>1000</b> 米。</li>
+      <li>换算时先统一单位再计算：3 米 - 8 分米 → 30 分米 - 8 分米 = 22 分米。</li>
+      <li>比较大小先化单位：3 千米 = 3000 米 > 300 米；4 千米 500 米 = 4500 米 > 4050 米。</li>
+      <li>课桌高约 70 <b>厘米</b>，不是 70 毫米。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="unit" id="u4" style="--c:#3fbf7f">
+  <div class="unit-head"><span class="unit-tag">第四单元</span><h2>多位数除以一位数 ➗</h2></div>
+  <div class="unit-aim">内容：口算除法、笔算除法、有余数的除法（本册重难点）。</div>
+  <h3 class="block">口算</h3>
+  <ul class="list">
+    <li>整十、整百数除以一位数：60÷3=20（6 个十÷3=2 个十）；600÷3=200。</li>
+    <li>两位数除以一位数：84÷4 → 80÷4=20，4÷4=1，20+1=21。</li>
+    <li>0 除以任何不是 0 的数都得 0：0÷7=0。</li>
+  </ul>
+  <h3 class="block">笔算</h3>
+  <ul class="list">
+    <li>从被除数的<b>最高位</b>除起，一位不够除就看前两位；除到哪一位，商就写在那一位的上面。</li>
+    <li>余数必须<b>比除数小</b>。如 45÷6=7……3。</li>
+    <li>商中间或末尾有 0：如 408÷4=102；60÷3=20。</li>
+    <li>验算：<b>商 × 除数 + 余数 = 被除数</b>。如 89÷6=14……5 → 6×14+5=89。</li>
+    <li>有余数除法中，余数最大是“除数 - 1”：□÷7=8……□，余数最大为 6。</li>
+  </ul>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>402÷2=201，中间不够除的 0 要在商上写 0，不能漏。</li>
+      <li>余数不能大于或等于除数（如除数是 4，余数最大是 3）。</li>
+      <li>0÷9=0，不是 9。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="unit" id="u5" style="--c:#3f9cff">
+  <div class="unit-head"><span class="unit-tag">第五单元</span><h2>图形的运动（一）🔄</h2></div>
+  <div class="unit-aim">内容：平移、旋转、轴对称、欣赏与设计。</div>
+  <ul class="list">
+    <li><b>平移</b>：沿直线移动，方向不变，形状、大小不变，只改变位置。如电梯上下、推拉窗户、拉开抽屉、火车在笔直轨道上行驶。</li>
+    <li><b>旋转</b>：绕一个点（或轴）转动，形状、大小不变，方向和位置变。如风扇扇叶、汽车方向盘、钟表指针、风车。</li>
+    <li><b>轴对称图形</b>：沿一条直线对折后，两边能够完全重合；这条直线叫对称轴。</li>
+  </ul>
+  <h3 class="block">常见图形的对称轴条数</h3>
+  <div class="chips">
+    <span class="chip"><b>长方形</b><i>2 条</i></span>
+    <span class="chip"><b>正方形</b><i>4 条</i></span>
+    <span class="chip"><b>圆</b><i>无数条</i></span>
+    <span class="chip"><b>等腰三角形</b><i>1 条</i></span>
+    <span class="chip"><b>等边三角形</b><i>3 条</i></span>
+    <span class="chip"><b>等腰梯形</b><i>1 条</i></span>
+  </div>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>一般平行四边形<b>不是</b>轴对称图形。</li>
+      <li>旋转、平移都不改变图形的形状和大小；旋转后“形状会变”是错的。</li>
+      <li>对折后剪图案再展开，得到的是轴对称图形。</li>
+      <li>连续平移方向相反时要相减：右 4 格再左 2 格 = 净右 2 格。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="unit" id="u6" style="--c:#22b3a5">
+  <div class="unit-head"><span class="unit-tag">第六单元</span><h2>认识常见的数量关系（一）🧮</h2></div>
+  <div class="unit-aim">内容：单价·数量·总价；速度·时间·路程。</div>
+  <div class="formula">单价 × 数量 = 总价　｜　总价 ÷ 数量 = 单价　｜　总价 ÷ 单价 = 数量</div>
+  <div class="formula">速度 × 时间 = 路程　｜　路程 ÷ 时间 = 速度　｜　路程 ÷ 速度 = 时间</div>
+  <ul class="list">
+    <li><b>单价</b>：每件商品的价钱；<b>数量</b>：买了多少；<b>总价</b>：一共用的钱。</li>
+    <li><b>速度</b>：每小时（每分钟）行的路程（如 60 千米/时、50 米/分）；<b>时间</b>：行了多久；<b>路程</b>：一共行了多远。</li>
+    <li>解题先找“单价”和“数量”或“速度”和“时间”，再套关系式。</li>
+  </ul>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>求每支笔多少元：总价 ÷ 数量（27÷3=9 元），别用乘法。</li>
+      <li>求速度别忘写单位：100÷2=50（千米/时），不是 50 千米。</li>
+      <li>“5 元是总价”错，5 元是<b>单价</b>，总价是 30 元。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="unit" id="u7" style="--c:#f5a623">
+  <div class="unit-head"><span class="unit-tag">第七单元</span><h2>角的初步认识 📐</h2></div>
+  <div class="unit-aim">内容：认识角、直角、锐角、钝角，比较角的大小，画角。</div>
+  <ul class="list">
+    <li>角有 <b>1 个顶点</b>和 <b>2 条边</b>；角的两条边都是直的。</li>
+    <li>角的大小只与<b>两条边张开的大小</b>有关，与边的长短<b>无关</b>（边越长角越大是错的）。</li>
+    <li>直角 = 90°；比直角小的是<b>锐角</b>，比直角大的是<b>钝角</b>：锐角 < 直角 < 钝角。</li>
+    <li>判断直角：三角尺直角的<b>顶点</b>与角的顶点重合，一条直角边与角的一条边对齐，看另一条边。</li>
+    <li>三角尺每块都有 1 个直角；正方形 4 个角都是直角；长方形 4 个角都是直角；三角形中最多有 1 个直角。</li>
+    <li>钟面：3 时整、9 时整 → 时针与分针成<b>直角</b>；6 时整 → 成<b>平角</b>（一条直线）。</li>
+  </ul>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>数角要按顺序：从一点引出 3 条射线，一共有 3 个角。</li>
+      <li>圆形纸片对折两次，折出的角是直角。</li>
+      <li>不要把角的“边”当成线段长短来比较大小。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="unit" id="u8" style="--c:#9a6bdd">
+  <div class="unit-head"><span class="unit-tag">第八单元</span><h2>数据整理 📊</h2></div>
+  <div class="unit-aim">内容：数据的收集、记录、分类整理，读懂统计表和统计图。</div>
+  <ul class="list">
+    <li>收集数据常用画<b>“正”字</b>的方法：一个“正”字 5 画，表示 <b>5</b> 个数。</li>
+    <li>整理方法：画“正”字、列统计表、画条形统计图。</li>
+    <li>调查要尽量<b>全面</b>（如了解全班同学爱好，要调查每一位同学）。</li>
+    <li>条形统计图：直条越长，表示数量越<b>多</b>；直条越短，数量越少。</li>
+    <li>会从统计表/图中求总数（加法）、求相差（减法）、比较多少。</li>
+  </ul>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>漏记数据 → 统计结果不准确；每个数据都要及时记录。</li>
+      <li>13 人应画 2 个完整的“正”字再多 3 画（13=5+5+3），别画成 2 个半。</li>
+      <li>统计表求“一共”用加法，求“多多少/少多少”用减法。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="unit" id="u9" style="--c:#3fbf7f">
+  <div class="unit-head"><span class="unit-tag">第九单元</span><h2>数学百花园 🌸</h2></div>
+  <div class="unit-aim">内容：合理搭配（有序思考）、排一排数一数（按规律推理）。</div>
+  <ul class="list">
+    <li><b>搭配问题</b>：两类物品各选一种，方法数 = 第一类种数 × 第二类种数。如 2 件上衣 × 3 条裤子 = 6 种；3 种主食 × 2 种饮料 = 6 种。</li>
+    <li>路线问题：A→B 有 3 条路，B→C 有 2 条路，从 A 经 B 到 C 有 3×2=6 条走法。</li>
+    <li><b>数字排数</b>：用 1、2、3 组两位数（不重复）：3×2=6 个（12、13、21、23、31、32）；含 0 时十位不能是 0，用 0、1、2 能组 4 个（10、12、20、21）。</li>
+    <li><b>选一选（组合）</b>：从 3 人中选 2 人，有 3 种选法；4 张数字卡 1、2、3、0 组两位数（不重复）有 9 个。</li>
+    <li><b>排队</b>：3 人排成一排照相，3×2×1=6 种排法。</li>
+  </ul>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>搭配、排数都要<b>按顺序</b>思考，才能不重复、不遗漏。</li>
+      <li>0 不能放在十位；题目说“数字不重复”时不能出现 11、22 这类数。</li>
+      <li>列举时逐组检查：24、26、42、46、62、64，少了 46、64 就是遗漏。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="unit" id="u10" style="--c:#22b3a5">
+  <div class="unit-head"><span class="unit-tag">综合实践</span><h2>做聪明的时间管理者 ⏰</h2></div>
+  <div class="unit-aim">内容：认识时间、记录时间、规划时间。</div>
+  <div class="formula">1 时 = 60 分　｜　1 分 = 60 秒</div>
+  <ul class="list">
+    <li><b>经过时间 = 结束时刻 − 开始时刻</b>。如 8:10 到 8:45，经过 35 分钟。</li>
+    <li>结束时刻 = 开始时刻 + 经过时间。如 7:30 起床用 10 分钟 → 7:40。</li>
+    <li>24 时计时法：下午时刻 + 12。如下午 3:00 → 15:00。</li>
+    <li>合理安排时间：先做重要的事，劳逸结合；列出计划表、记录用时可帮助管理时间。</li>
+  </ul>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>时间进率是 <b>60</b>，不是 100（7:50 过 15 分钟是 8:05，不是 7:65）。</li>
+      <li>求“开始时刻”用结束时刻往前推，如 12:00 煮好、煮 30 分钟 → 11:30 开始。</li>
+      <li>多个件事的总用时先化成分再相加：60+30+20=110 分 = 1 时 50 分。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="unit" id="tables" style="--c:#3f9cff">
+  <div class="unit-head"><span class="unit-tag">速查</span><h2>公式与进率速查表</h2></div>
+  <div class="tablewrap">
+    <table class="grammar">
+      <tr><th>类别</th><th>公式 / 进率</th></tr>
+      <tr><td><b>长度单位</b></td><td>1 千米 = 1000 米　1 米 = 10 分米 = 100 厘米 = 1000 毫米　1 分米 = 10 厘米　1 厘米 = 10 毫米</td></tr>
+      <tr><td><b>时间单位</b></td><td>1 时 = 60 分　1 分 = 60 秒　｜　经过时间 = 结束时刻 − 开始时刻</td></tr>
+      <tr><td><b>乘法</b></td><td>0 × 任何数 = 0　｜　整十整百数 × 一位数：先算数字相乘，再添 0</td></tr>
+      <tr><td><b>除法</b></td><td>余数 &lt; 除数　｜　被除数 = 商 × 除数 + 余数　｜　余数最大 = 除数 − 1</td></tr>
+      <tr><td><b>数量关系</b></td><td>单价 × 数量 = 总价　｜　速度 × 时间 = 路程</td></tr>
+      <tr><td><b>搭配</b></td><td>两类各选一：种类数 = 第一类 × 第二类　｜　A→B→C 路线：3×2=6</td></tr>
+      <tr><td><b>角</b></td><td>直角 90°　锐角 &lt; 直角 &lt; 钝角　｜　角有 1 顶点 2 边，大小与边长无关</td></tr>
+      <tr><td><b>对称轴</b></td><td>长方形 2 条　正方形 4 条　圆无数条　等腰三角形 1 条　等边三角形 3 条</td></tr>
+      <tr><td><b>数据整理</b></td><td>一个“正”字 = 5 画 = 5 个数；条形图直条越长 → 数量越多</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="unit" id="review" style="--c:#3fbf7f">
+  <div class="unit-head"><span class="unit-tag">自查</span><h2>期末复习自查清单</h2></div>
+  <ul class="check">
+    <li>会口算整十整百数乘一位数、两位数乘一位数、整十整百数除以一位数。</li>
+    <li>会笔算多位数乘一位数（含进位、中间有 0、末尾有 0），会验算。</li>
+    <li>会笔算多位数除以一位数（含商中间/末尾有 0、有余数除法），记住“余数 &lt; 除数”。</li>
+    <li>记住长度单位进率并会换算、比较大小、根据生活选择合适单位。</li>
+    <li>会从前面、上面、侧面观察物体，能判断看到的形状；知道球/圆柱/正方体的观察特点。</li>
+    <li>能判断平移与旋转现象，知道轴对称图形，能数常见图形的对称轴。</li>
+    <li>牢记单价×数量=总价、速度×时间=路程及其变形，会列式解答并写单位。</li>
+    <li>认识角、直角、锐角、钝角，会比较角的大小，会用三角尺判断直角、数角。</li>
+    <li>会用“正”字记录数据、看统计表和统计图回答问题。</li>
+    <li>搭配、排数时有序思考，做到不重复、不遗漏；0 不能在十位。</li>
+    <li>会算经过时间，会进行时、分、秒换算，能合理安排时间。</li>
+  </ul>
+</section>
+
+<footer>
+  北京版（新教材）数学三年级上册 · 知识点汇总 ｜ 依据 2024 版新教材目录与单元要点整理<br>
+  用于家庭复习与预习，具体以孩子手中课本为准。
+</footer>
+
+</div>
+</body>
+</html>
