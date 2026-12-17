@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="数学闯关测试卷">
+<meta name="theme-color" content="#e8f6ff">
+<title>大睿来闯关 · 北京版数学测试卷（三年级上册）</title>
+<style>
+  :root{
+    --ink:#2c3e50; --muted:#7b8ea3; --line:#e3ecf5;
+    --blue:#3f9cff; --green:#3fbf7f; --orange:#f5a623; --red:#e85c5c; --purple:#9a6bdd;
+    --paper:#fffdf8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; min-height:100vh; color:var(--ink); background:linear-gradient(160deg,#e8f6ff,#fef9e7);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-text-size-adjust:100%; touch-action:manipulation; line-height:1.55;
+  }
+  button{font-family:inherit; cursor:pointer; border:none; outline:none; background:none; color:inherit;}
+  #app{max-width:860px; margin:0 auto; padding:0 16px 80px;}
+
+  .topbar{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:14px 4px 12px; background:linear-gradient(180deg,rgba(232,246,255,.97),rgba(232,246,255,.78));
+    backdrop-filter:blur(8px);
+  }
+  .brand{font-size:19px; font-weight:800; letter-spacing:.5px;}
+  .brand .sub{display:block; font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;}
+  .stats{display:flex; gap:8px;}
+  .stat{background:#fff; border-radius:999px; padding:7px 13px; font-size:14px; font-weight:700; box-shadow:0 3px 10px rgba(80,120,170,.12); white-space:nowrap;}
+
+  .screen{display:none; animation:fade .3s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(8px);}to{opacity:1; transform:none;}}
+
+  /* 首页 */
+  .hero{
+    background:linear-gradient(135deg,#5ec8ff,#7ee0c0); color:#fff; border-radius:24px; padding:22px 24px; margin:8px 0 16px;
+    box-shadow:0 8px 24px rgba(80,120,170,.15); position:relative; overflow:hidden;
+  }
+  .hero .deco{position:absolute; right:16px; top:12px; font-size:52px; opacity:.85;}
+  .hero h1{margin:0 0 6px; font-size:24px;}
+  .hero p{margin:0; font-size:13.5px; opacity:.96; max-width:84%;}
+  .hero .kicker{
+    display:inline-block; background:rgba(255,255,255,.95); color:#ff7f3f; font-size:14px; font-weight:900;
+    padding:5px 14px; border-radius:999px; margin-bottom:10px; box-shadow:0 4px 12px rgba(80,120,170,.15);
+  }
+  .plan{background:#fff; border-radius:18px; padding:13px 16px; margin-bottom:16px; box-shadow:0 8px 24px rgba(80,120,170,.1); font-size:13px; color:var(--muted);}
+  .plan b{color:var(--ink);}
+  .plantags{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px;}
+  .plantag{background:#f0f6ff; border-radius:999px; padding:5px 10px; font-size:12px; color:#57718f;}
+  .plantag.done{background:#e6f8ec; color:#2f8f52;}
+
+  .plist{display:flex; flex-direction:column; gap:12px;}
+  .pcard{
+    display:flex; align-items:center; gap:12px; background:#fff; border-radius:20px; padding:14px 16px;
+    box-shadow:0 8px 22px rgba(80,120,170,.1); border:2px solid transparent; transition:.15s;
+  }
+  .pcard.done{border-color:#bde9cd; background:linear-gradient(90deg,#f6fffa,#fff);}
+  .pcard.locked{opacity:.55; filter:grayscale(.5);}
+  .picon{font-size:32px; width:44px; text-align:center; flex:none;}
+  .pinfo{flex:1; min-width:0;}
+  .ptitle{font-size:15.5px; font-weight:800;}
+  .psub{font-size:12px; color:var(--muted); margin-top:2px;}
+  .pbest{font-size:12.5px; margin-top:3px; color:var(--orange); font-weight:700;}
+  .pbtn{
+    flex:none; background:linear-gradient(135deg,#4aa8ff,#5ec8ff); color:#fff; font-weight:800; font-size:14px;
+    border-radius:999px; padding:9px 16px; box-shadow:0 5px 14px rgba(74,168,255,.3);
+  }
+  .pbtn:disabled{background:#c8d6e4; box-shadow:none;}
+  .footer-tip{text-align:center; font-size:12px; color:var(--muted); margin-top:20px; line-height:1.8;}
+
+  /* 试卷页 */
+  .examtop{
+    display:flex; align-items:center; gap:10px; margin:8px 0 12px; flex-wrap:wrap;
+  }
+  .linkbtn2{background:#fff; border-radius:999px; padding:8px 13px; font-size:13px; font-weight:700; color:#57718f; box-shadow:0 3px 10px rgba(80,120,170,.12);}
+  .eptitle{font-size:15px; font-weight:800; flex:1; min-width:120px;}
+  .eprogress{font-size:12.5px; font-weight:700; color:#57718f; background:#fff; border-radius:999px; padding:6px 12px; box-shadow:0 3px 10px rgba(80,120,170,.1);}
+
+  .paper{
+    background:var(--paper); border-radius:14px; padding:24px 22px 26px; box-shadow:0 8px 28px rgba(80,120,170,.14);
+    border:1px solid #efe8d9; font-size:15px;
+  }
+  .paperhead{text-align:center; border-bottom:2px solid #333; padding-bottom:10px; margin-bottom:14px;}
+  .ph-top{font-size:12.5px; color:#555; letter-spacing:.5px;}
+  .paperhead h2{margin:5px 0 4px; font-size:19px; letter-spacing:.5px;}
+  .ph-meta{font-size:12.5px; color:#555;}
+  .ph-line{font-size:12.5px; margin-top:8px; color:#333; display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:center;}
+  .ph-line b{border-bottom:1px solid #333; padding:0 10px; display:inline-block; min-width:52px; text-align:center;}
+  .ph-line i{font-style:normal; border-bottom:1px solid #333; padding:0 22px; display:inline-block;}
+
+  .area{text-align:center; font-size:16px; font-weight:800; margin:18px 0 10px; letter-spacing:2px;}
+  .part{margin-bottom:16px;}
+  .parthead{font-size:14.5px; font-weight:800; margin:12px 0 8px; color:#1d2b3a;}
+  .pscore{font-weight:600; font-size:12.5px; color:#666; margin-left:4px;}
+  .passage{
+    background:#fff; border:1px dashed #c9b98f; border-radius:10px; padding:10px 12px; margin:6px 0 10px;
+    font-size:14px; line-height:1.85; color:#333;
+  }
+  .q{margin:10px 0 12px; padding:6px 8px 4px; border-radius:10px;}
+  .q.qok{background:#f2fbf6; box-shadow:inset 0 0 0 1px #bfe8d0;}
+  .q.qbad{background:#fff6f6; box-shadow:inset 0 0 0 1px #f5c4c4;}
+  .qline{display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:14.5px;}
+  .qno{font-weight:800; color:#333;}
+  .qtext{font-weight:600; color:#2a3a4a;}
+  .hint2{font-size:12px; color:#8a8a8a;}
+  .playbtn{
+    background:#fff3dc; color:#b96d0f; border-radius:999px; padding:5px 12px; font-size:13px; font-weight:800;
+    border:1px solid #ffd9a3; box-shadow:0 2px 6px rgba(190,130,40,.12);
+  }
+  .playbtn:active{transform:scale(.96);}
+
+  .opts{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;}
+  .opt{
+    background:#fff; border:1.5px solid #d7e3ef; border-radius:10px; padding:7px 12px; font-size:14px; font-weight:600;
+    color:#27435c; transition:.12s; text-align:left;
+  }
+  .opt i{font-style:normal; color:#8aa0b5; margin-right:4px; font-weight:800;}
+  .opt:active{transform:scale(.97);}
+  .opt.sel{background:#e7f3ff; border-color:#5fb0ff; color:#124e86;}
+  .opt.correct{background:#e8f9ee; border-color:#5cc98a; color:#1c7a44;}
+  .opt.wrong{background:#fdeeee; border-color:#ee8f8f; color:#b94040; text-decoration:line-through;}
+  .opt.correct i, .opt.wrong i{color:inherit;}
+
+  .nbr{display:inline-flex; align-items:center; gap:8px;}
+  .nbr .nletter{font-size:20px; font-weight:800; letter-spacing:1px; color:#223; padding:0 4px;}
+  .nin{
+    width:58px; height:36px; border:1.5px solid #b9cde0; border-radius:8px; text-align:center;
+    font-size:17px; font-weight:800; color:#154a7a; background:#fff; font-family:inherit;
+  }
+  .nin:focus{outline:none; border-color:#4aa8ff; box-shadow:0 0 0 3px rgba(74,168,255,.18);}
+  .nin.nok{border-color:#5cc98a; background:#eefaf3; color:#1c7a44;}
+  .nin.nbad{border-color:#ee8f8f; background:#fdeeee; color:#b94040; text-decoration:line-through;}
+
+  .orderzone{margin-top:8px;}
+  .answerline{
+    min-height:40px; border-bottom:1.5px dashed #b9cde0; padding:4px 2px 6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+  }
+  .answerline .placeholder{font-size:12.5px; color:#9aa9b8;}
+  .tokens{display:flex; flex-wrap:wrap; gap:7px; margin-top:8px;}
+  .tok{
+    background:#fff; border:1.5px solid #d7e3ef; border-radius:9px; padding:6px 11px; font-size:14.5px; font-weight:700;
+    color:#27435c;
+  }
+  .tok.used{opacity:.3;}
+  .tok.ansTok{background:#e7f3ff; border-color:#7fc0ff; color:#12508a;}
+  .tok:active{transform:scale(.96);}
+
+  .ansline{font-size:13px; margin-top:7px; line-height:1.6;}
+  .ansline .ok{color:#1f8f55; font-weight:800;}
+  .ansline .no{color:#c94a4a; font-weight:800;}
+  .ansline .exp{color:#7a6a4a; font-size:12.5px; margin-left:4px;}
+
+  .submitbar{
+    position:sticky; bottom:14px; z-index:15; display:flex; justify-content:center; padding:10px 0 2px;
+  }
+  .btn{border-radius:999px; padding:12px 26px; font-size:15px; font-weight:800; transition:transform .12s;}
+  .btn:active{transform:scale(.96);}
+  .btn.primary{background:linear-gradient(135deg,#4aa8ff,#5ec8ff); color:#fff; box-shadow:0 6px 18px rgba(74,168,255,.4);}
+  .btn.green{background:linear-gradient(135deg,#4cc47a,#6bd99a); color:#fff; box-shadow:0 6px 16px rgba(76,196,122,.3);}
+  .btn.ghost{background:#eef4fb; color:#57718f;}
+
+  /* 结算 */
+  .resultcard{
+    background:#fff; border-radius:26px; padding:26px 22px 24px; text-align:center; max-width:520px; margin:18px auto;
+    box-shadow:0 8px 24px rgba(80,120,170,.14);
+  }
+  .resultemoji{font-size:72px; animation:bob 2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .resulth{font-size:20px; font-weight:800; margin:8px 0 4px;}
+  .area:empty{display:none;}
+  .mathin{width:110px; height:38px; border:1.5px solid #b9cde0; border-radius:8px; font-size:18px; font-weight:800; color:#154a7a; padding:0 9px; font-family:inherit; background:#fff; vertical-align:middle; margin-left:6px;}
+  .mathin:focus{outline:none; border-color:#4aa8ff; box-shadow:0 0 0 3px rgba(74,168,255,.18);}
+  .mathin.nok{border-color:#5cc98a; background:#eefaf3; color:#1c7a44;}
+  .mathin.nbad{border-color:#ee8f8f; background:#fdeeee; color:#b94040; text-decoration:line-through;}
+  .scorebig{margin-top:6px;}
+  .scorebig b{font-size:56px; color:#3f9cff; line-height:1;}
+  .scorebig span{font-size:16px; color:#8aa0b5; margin-left:4px;}
+  .starsrow{font-size:26px; margin:6px 0 4px;}
+  .resultmsg{font-size:14px; color:#57718f; font-weight:700;}
+  .resultstats{display:flex; gap:10px; justify-content:center; margin:18px 0;}
+  .rstat{background:#f5f9fd; border-radius:16px; padding:11px 16px; min-width:92px;}
+  .rstat b{display:block; font-size:19px; color:#3f9cff;}
+  .rstat span{font-size:12px; color:var(--muted);}
+  .resultactions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+
+  #confettiLayer{position:fixed; inset:0; pointer-events:none; z-index:99; overflow:hidden;}
+  .confetti{position:absolute; top:-20px; font-size:20px; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg); opacity:.9;}}
+
+  @media (max-width:560px){
+    .brand{font-size:16px;} .stat{font-size:12px; padding:6px 10px;}
+    .hero h1{font-size:20px;} .paper{padding:18px 14px 20px; font-size:14px;}
+    .paperhead h2{font-size:16.5px;}
+    .opt{font-size:13.5px; padding:7px 10px;}
+    .pbtn{padding:8px 13px; font-size:13px;}
+    .qtext{font-size:14px;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">📝 北京版数学测试卷<span class="sub">大睿来闯关 · 三年级上册（新教材）</span></div>
+    <div class="stats">
+      <span class="stat">⭐ <b id="starCount">0</b></span>
+      <span class="stat">🏁 <b id="doneCount">0</b>/12</span>
+    </div>
+  </header>
+
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <div class="deco">📝</div>
+      <div class="kicker">🎈 大睿来闯关！</div>
+      <h1>数学测试卷闯关</h1>
+      <p>北京版三年级上册数学：9 套单元卷 + 综合实践 + 期中 + 期末，共 12 套。每套 20 题、满分 100 分；每套都可以自由选择，点“交卷”自动批改并给出解析。</p>
+    </div>
+    <div class="plan">
+      <b>📋 闯关顺序</b>
+      <div class="plantags" id="planTags"></div>
+    </div>
+    <div id="paperList" class="plist"></div>
+    <div class="footer-tip">点"开始"进入试卷 → 答题 → 点"交卷"自动批改并给出分数和解析。<br>最高分和星星会自动保存。</div>
+  </section>
+
+  <section id="screen-exam" class="screen">
+    <div class="examtop">
+      <button id="btnHome" class="linkbtn2">← 返回列表</button>
+      <div class="eptitle" id="examTitle"></div>
+      <div class="eprogress" id="examProgress">已答 0/20</div>
+    </div>
+    <div class="paper" id="paperBox"></div>
+    <div class="submitbar" id="submitBar"><button class="btn primary" id="btnSubmit">交卷</button></div>
+  </section>
+
+  <section id="screen-result" class="screen">
+    <div class="resultcard" id="resultCard"></div>
+  </section>
+</div>
+<div id="confettiLayer"></div>
+
+<script id="say-map" type="application/json">{}</script>
+
+<script>
+const AUDIO_SRC = {};
+
+const SAY = JSON.parse(document.getElementById('say-map').textContent);
+
+const PAPERS = [{"id":"u1","tag":"第一单元","title":"多位数乘一位数","icon":"✖️","kind":"单元测试","time":40,"parts":[{"area":0,"type":"x","head":"直接写出答案。","items":[{"type":"fill","q":"20 × 3 = ?","ans":"60","exp":"2 个十 × 3 = 6 个十，就是 60。"},{"type":"fill","q":"300 × 4 = ?","ans":"1200","exp":"3 个百 × 4 = 12 个百，就是 1200。"},{"type":"fill","q":"12 × 4 = ?","ans":"48","exp":"10×4=40，2×4=8，40+8=48。"},{"type":"fill","q":"0 × 9 = ?","ans":"0","exp":"0 和任何数相乘都得 0。"}]},{"area":0,"type":"x","head":"选一选（把正确答案的序号填在括号里）。","items":[{"type":"mc","q":"笔算多位数乘一位数时，应该从哪一位算起？","opts":["最高位","十位","百位","个位"],"ans":3,"exp":"从个位乘起，一位一位地乘。"},{"type":"mc","q":"口算 200 × 5 时，可以想：2 个百 × 5 = 10 个百，也就是（ ）。","opts":["10000","100","1000","1050"],"ans":2,"exp":"10 个百是 1000。"},{"type":"mc","q":"250 × 4 的积的末尾有几个 0？","opts":["1 个","2 个","3 个","4 个"],"ans":2,"exp":"250×4=1000，末尾有 3 个 0。"},{"type":"mc","q":"计算 208 × 3，下面结果正确的是：","opts":["6024","624","6240","6204"],"ans":1,"exp":"8×3=24 写 4 进 2；0×3+2=2；2×3=6，得 624。"},{"type":"mc","q":"计算 150 × 4 的结果正确的是：","opts":["604","6000","54","600"],"ans":3,"exp":"150×4=600（15 个十 × 4 = 60 个十）。"}]},{"area":0,"type":"x","head":"判断对错（对的选“对”，错的选“错”）。","items":[{"type":"mc","q":"0 和任何数相乘都得 0。","opts":["对","错"],"ans":0,"exp":"任何数乘 0 都得 0。"},{"type":"mc","q":"笔算 26 × 3：6×3=18，向十位进 1；2×3=6，再加进位 1 得 7，积是 78。","opts":["对","错"],"ans":0,"exp":"26×3=78。"},{"type":"mc","q":"一个三位数乘一位数，积一定是三位数。","opts":["对","错"],"ans":1,"exp":"例如 200×5=1000，积是四位数，要看具体数字。"}]},{"area":0,"type":"x","head":"解决问题。","items":[{"type":"mc","q":"一盒彩笔 12 支，4 盒一共有多少支？","opts":["16 支","24 支","48 支","44 支"],"ans":2,"exp":"12×4=48（支）。"},{"type":"mc","q":"学校买来 3 箱图书，每箱 25 本，一共买了多少本？","opts":["75 本","85 本","28 本","50 本"],"ans":0,"exp":"25×3=75（本）。"},{"type":"fill","q":"一辆汽车每小时行驶 80 千米，4 小时行驶多少千米？（填数字）","ans":"320","exp":"80×4=320（千米）。"},{"type":"fill","q":"小明计算一道乘法题，把乘数 3 看成了 5，得 125。正确的结果是（ ）。","ans":"75","exp":"125÷5=25，25×3=75。"},{"type":"mc","q":"要使 □3 × 3 的积是三位数，□里最小填：","opts":["5","6","3","4"],"ans":3,"exp":"33×3=99 是两位数，43×3=129 是三位数，最小填 4。"},{"type":"fill","q":"25 × 4 × 2 = ?","ans":"200","exp":"25×4=100，100×2=200。"},{"type":"fill","q":"125 × 8 = ?","ans":"1000","exp":"125×8=1000。"},{"type":"mc","q":"下面算式中，积最大的是：","opts":["203 × 3","230 × 3","320 × 3","302 × 3"],"ans":2,"exp":"320×3=960；302×3=906；230×3=690；203×3=609。"}]}]},{"id":"u2","tag":"第二单元","title":"观察物体（一）","icon":"👀","kind":"单元测试","time":40,"parts":[{"area":0,"type":"x","head":"直接写出答案。","items":[{"type":"fill","q":"用 4 个同样的小正方体摆成一排，从前面看，能看到（ ）个小正方形。","ans":"4","exp":"4 个正方体排一排，从前面看到 4 个小正方形。"},{"type":"fill","q":"用 3 个小正方体排成一排，从上面看能看到（ ）个小正方形。","ans":"3","exp":"从上面看也是 3 个排成一行。"},{"type":"fill","q":"用 6 个小正方体摆成 2 排，每排 3 个，从前面看能看到（ ）个小正方形。","ans":"3","exp":"从前面看只看到 1 排 3 个。"},{"type":"fill","q":"把一个正方体放在桌上，从同一位置观察，最多能同时看到（ ）个面。","ans":"3","exp":"最多同时看到 3 个面（如上面、前面、右侧面）。"}]},{"area":0,"type":"x","head":"选一选（把正确答案的序号填在括号里）。","items":[{"type":"mc","q":"从不同位置观察同一个物体，看到的形状（ ）。","opts":["一定相同","和位置无关","一定不同","可能不同"],"ans":3,"exp":"从前面、侧面、上面观察，看到的形状可能不同。"},{"type":"mc","q":"观察一个长方体，从上面看到的是（ ）。","opts":["三角形","圆形","三角形或圆","长方形"],"ans":3,"exp":"长方体的上面是长方形。"},{"type":"mc","q":"从正面看到的图形是圆形的物体可能是：","opts":["字典","球","长方体","正方体"],"ans":1,"exp":"球从任何方向看都是圆形。"},{"type":"mc","q":"下面说法正确的是：","opts":["从上面看和从前面看一定相同","从任意位置看，形状都一样","只看前面就能知道整个物体","观察物体时，要从不同位置看一看，才能了解得更全面"],"ans":3,"exp":"从多个位置观察才能全面了解物体。"},{"type":"mc","q":"一个球，从前面、上面、侧面看，看到的都是（ ）。","opts":["长方形","圆形","正方形","三角形"],"ans":1,"exp":"球从任何方向看都是圆形。"}]},{"area":0,"type":"x","head":"判断对错（对的选“对”，错的选“错”）。","items":[{"type":"mc","q":"从前面观察物体，看到的图形可能只是物体的一部分。","opts":["对","错"],"ans":0,"exp":"从不同位置观察，看到的往往是物体的一个面或一部分。"},{"type":"mc","q":"同一个物体，从前面和后面看到的形状一定完全相同。","opts":["对","错"],"ans":1,"exp":"前后看到的是相对的面，形状不一定相同。"},{"type":"mc","q":"从上面看一个正方体，看到的是一个正方形。","opts":["对","错"],"ans":0,"exp":"正方体每个面都是正方形。"}]},{"area":0,"type":"x","head":"解决问题。","items":[{"type":"mc","q":"一个正方体木块放在桌子上，小红从前面看，看到的是（ ）。","opts":["三角形","正方形","长方形","圆形"],"ans":1,"exp":"正方体的每个面都是正方形。"},{"type":"mc","q":"桌上放着一个竖放的圆柱形茶叶罐，从上面看到的是（ ）。","opts":["正方形","长方形","圆形","三角形"],"ans":2,"exp":"竖放的圆柱，从上面看是圆形。"},{"type":"mc","q":"小明从不同方向给小房子拍照，从前面拍到的照片和从后面拍到的照片相比：","opts":["看到的形状可能不同","看到的形状一定相同","看到的形状一定不同"],"ans":0,"exp":"从不同位置观察，看到的形状可能不同。"},{"type":"mc","q":"把 4 个小正方体排成一行，从前面和上面看到的都是 4 个正方形排成一行，那么从侧面看能看到（ ）个小正方形。","opts":["3","2","1","4"],"ans":2,"exp":"侧面只看一排的一个。"},{"type":"mc","q":"一个物体从上面看到的是圆形，从前面看到的是长方形。这个物体可能是：","opts":["竖放的圆柱","足球","魔方","正方体"],"ans":0,"exp":"竖放的圆柱从上面看是圆，从前面看是长方形。"},{"type":"fill","q":"用 5 个小正方体摆成 1 排，从前面看能看到（ ）个小正方形。","ans":"5","exp":"从前面看一行有 5 个。"},{"type":"fill","q":"用 3 个同样的小正方体摆成一排，从前面看能看到（ ）个小正方形。","ans":"3","exp":"排成一排，从前面看是 3 个。"},{"type":"mc","q":"从不同的位置观察同一个长方体，看到的形状可能是（ ）。","opts":["长方形或正方形","一定是圆形","一定是球","一定是三角形"],"ans":0,"exp":"长方体的面是长方形（特殊情况下有正方形）。"}]}]},{"id":"u3","tag":"第三单元","title":"认识千米、分米和毫米","icon":"📏","kind":"单元测试","time":40,"parts":[{"area":0,"type":"x","head":"直接写出答案。","items":[{"type":"fill","q":"1 千米 = （ ）米","ans":"1000","exp":"1 千米 = 1000 米。"},{"type":"fill","q":"1 分米 = （ ）厘米","ans":"10","exp":"1 分米 = 10 厘米。"},{"type":"fill","q":"5 千米 = （ ）米","ans":"5000","exp":"1 千米=1000 米，5 千米=5000 米。"},{"type":"fill","q":"8 厘米 = （ ）毫米","ans":"80","exp":"1 厘米=10 毫米，8 厘米=80 毫米。"}]},{"area":0,"type":"x","head":"选一选（把正确答案的序号填在括号里）。","items":[{"type":"mc","q":"从北京到天津的距离大约是 130（ ），用哪个长度单位合适？","opts":["毫米","千米","米","分米"],"ans":1,"exp":"两个城市之间的距离用千米。"},{"type":"mc","q":"一张银行卡的厚度大约是 1（ ）。","opts":["分米","厘米","米","毫米"],"ans":3,"exp":"很薄的物体用毫米作单位。"},{"type":"mc","q":"1 米 = （ ）毫米","opts":["10","1000","10000","100"],"ans":1,"exp":"1 米=10 分米=100 厘米=1000 毫米。"},{"type":"mc","q":"下面换算正确的是：","opts":["1 米 = 10 厘米","1 千米 = 100 米","1 分米 = 100 毫米","1 米 = 100 厘米"],"ans":3,"exp":"1 米=100 厘米；1 分米=10 厘米=100 毫米；1 千米=1000 米。"},{"type":"mc","q":"比较大小：3 千米 〇 300 米，〇里应填（ ）。","opts":["=","<","无法比较",">"],"ans":3,"exp":"3 千米=3000 米，3000 米 > 300 米。"}]},{"area":0,"type":"x","head":"判断对错（对的选“对”，错的选“错”）。","items":[{"type":"mc","q":"1 千米就是 1000 米。","opts":["对","错"],"ans":0,"exp":"1 千米=1000 米。"},{"type":"mc","q":"一张课桌的高度大约是 70 毫米。","opts":["对","错"],"ans":1,"exp":"应该是 70 厘米，70 毫米只有 7 厘米。"},{"type":"mc","q":"5000 米 = 5 千米。","opts":["对","错"],"ans":0,"exp":"1000 米=1 千米，所以 5000 米=5 千米。"}]},{"area":0,"type":"x","head":"解决问题。","items":[{"type":"mc","q":"一个人 1 小时大约能走（ ）。","opts":["5 毫米","5 米","5 分米","5 千米"],"ans":3,"exp":"步行 1 小时约走几千米。"},{"type":"fill","q":"一根绳子长 2 米，剪去 5 分米，还剩多少分米？","ans":"15","exp":"2 米=20 分米，20-5=15（分米）。"},{"type":"mc","q":"妈妈买回 3 米花布，用去 8 分米，还剩多少分米？","opts":["2 分米","22 厘米","22 分米","5 分米"],"ans":2,"exp":"3 米=30 分米，30-8=22（分米）。"},{"type":"fill","q":"2 米 5 分米 = （ ）分米","ans":"25","exp":"2 米=20 分米，20+5=25（分米）。"},{"type":"mc","q":"把 4 千米 500 米、4500 米、4050 米按从大到小排列，正确的是：","opts":["4 千米 500 米 = 4500 米 > 4050 米","4 千米 500 米 > 4050 米 > 4500 米","4500 米 > 4 千米 500 米 > 4050 米","4050 米 > 4500 米 > 4 千米 500 米"],"ans":0,"exp":"4 千米 500 米=4500 米，即 4500 米 = 4 千米 500 米 > 4050 米。"},{"type":"fill","q":"小华走一步大约是 5 分米，他走 4 步大约是多少分米？","ans":"20","exp":"5×4=20（分米）。"},{"type":"fill","q":"6 千米 = （ ）米","ans":"6000","exp":"1 千米=1000 米，6 千米=6000 米。"},{"type":"mc","q":"下面物体中，最适合用“毫米”作单位的是：","opts":["从家到学校的距离","一枚硬币的厚度","操场的跑道长","教室的门高"],"ans":1,"exp":"很薄、很短的物体用毫米作单位。"}]}]},{"id":"u4","tag":"第四单元","title":"多位数除以一位数","icon":"➗","kind":"单元测试","time":40,"parts":[{"area":0,"type":"x","head":"直接写出答案。","items":[{"type":"fill","q":"60 ÷ 3 = ?","ans":"20","exp":"6 个十 ÷ 3 = 2 个十，就是 20。"},{"type":"fill","q":"84 ÷ 4 = ?","ans":"21","exp":"8÷4=2，4÷4=1，得 21。"},{"type":"fill","q":"96 ÷ 8 = ?","ans":"12","exp":"80÷8=10，16÷8=2，10+2=12。"},{"type":"fill","q":"0 ÷ 7 = ?","ans":"0","exp":"0 除以任何不是 0 的数都得 0。"}]},{"area":0,"type":"x","head":"选一选（把正确答案的序号填在括号里）。","items":[{"type":"mc","q":"笔算除法时，从被除数的哪一位除起？","opts":["最高位","最低位","个位","十位"],"ans":0,"exp":"从最高位除起。"},{"type":"mc","q":"在有余数的除法里，余数必须（ ）除数。","opts":["大于或等于","等于","大于","小于"],"ans":3,"exp":"余数一定要比除数小。"},{"type":"mc","q":"验算有余数的除法：商 × 除数 + 余数 = （ ）。","opts":["被除数","商","除数","差"],"ans":0,"exp":"商×除数+余数=被除数。"},{"type":"mc","q":"计算 408 ÷ 4，商是（ ）。","opts":["12","120","102","1002"],"ans":2,"exp":"4÷4=1；十位 0 不够除要商 0；8÷4=2，得 102。"},{"type":"mc","q":"计算 52 ÷ 4，正确的是（ ）。","opts":["12","112","13","13……1"],"ans":2,"exp":"52÷4=13。"}]},{"area":0,"type":"x","head":"判断对错（对的选“对”，错的选“错”）。","items":[{"type":"mc","q":"0 ÷ 9 = 9。","opts":["对","错"],"ans":1,"exp":"0 除以任何不是 0 的数都得 0，0÷9=0。"},{"type":"mc","q":"计算 48 ÷ 4，商是 12。","opts":["对","错"],"ans":0,"exp":"4×12=48。"},{"type":"mc","q":"76 ÷ 5 = 15……1。","opts":["对","错"],"ans":0,"exp":"5×15+1=76。"}]},{"area":0,"type":"x","head":"解决问题。","items":[{"type":"mc","q":"有 72 个苹果，平均分给 4 个班，每班分到多少个？","opts":["18 个","16 个","30 个","68 个"],"ans":0,"exp":"72÷4=18（个）。"},{"type":"fill","q":"三（1）班有 56 名同学，做操时平均排成 7 队，每队多少人？","ans":"8","exp":"56÷7=8（人）。"},{"type":"mc","q":"一根彩带长 90 厘米，剪成 6 段同样长的小段，每段长多少厘米？","opts":["84 厘米","15 厘米","96 厘米","16 厘米"],"ans":1,"exp":"90÷6=15（厘米）。"},{"type":"fill","q":"一道除法题，除数是 6，商是 14，余数是 5，被除数是多少？","ans":"89","exp":"6×14+5=89。"},{"type":"mc","q":"在 □ ÷ 7 = 8……□ 中，余数最大是（ ）。","opts":["7","1","6","8"],"ans":2,"exp":"余数必须小于除数 7，最大是 6。"},{"type":"mc","q":"45 ÷ 6 = （ ）。","opts":["8……3","6……9","7……4","7……3"],"ans":3,"exp":"6×7=42，45-42=3，商 7 余 3。"},{"type":"fill","q":"96 ÷ 3 = ?","ans":"32","exp":"96=90+6，90÷3=30，6÷3=2，30+2=32。"},{"type":"mc","q":"下面各题中，商是两位数的是：","opts":["900 ÷ 3","486 ÷ 3","600 ÷ 3","84 ÷ 6"],"ans":3,"exp":"84÷6=14（两位数）；486÷3=162、600÷3=200、900÷3=300 都是三位数。"}]}]},{"id":"u5","tag":"第五单元","title":"图形的运动（一）","icon":"🔄","kind":"单元测试","time":40,"parts":[{"area":0,"type":"x","head":"直接写出答案。","items":[{"type":"fill","q":"一个图形向右平移 3 格，再向右平移 2 格，一共向右平移了（ ）格。","ans":"5","exp":"3+2=5（格）。"},{"type":"fill","q":"把钟面上的时针从 12 绕中心顺时针旋转到 3，转过了（ ）个大格。","ans":"3","exp":"从 12 到 3 经过 3 个大格。"},{"type":"fill","q":"一个正方形有（ ）条对称轴。","ans":"4","exp":"正方形有 4 条对称轴。"},{"type":"fill","q":"一个长方形（不是正方形）有（ ）条对称轴。","ans":"2","exp":"长方形有 2 条对称轴。"}]},{"area":0,"type":"x","head":"选一选（把正确答案的序号填在括号里）。","items":[{"type":"mc","q":"下面属于平移现象的是：","opts":["风车的转动","电梯上下运动","摩天轮的转动","钟表时针的转动"],"ans":1,"exp":"沿直线运动、方向不变是平移；绕点转动是旋转。"},{"type":"mc","q":"下面属于旋转现象的是：","opts":["拉开抽屉","火车在笔直轨道上行驶","推拉窗户","汽车方向盘转动"],"ans":3,"exp":"绕一个点或轴转动是旋转。"},{"type":"mc","q":"如果一个图形沿一条直线对折后，两边能够完全重合，这个图形叫：","opts":["长方形","旋转图形","平移图形","轴对称图形"],"ans":3,"exp":"沿直线对折两边完全重合是轴对称图形。"},{"type":"mc","q":"下面图形中，是轴对称图形的是：","opts":["平行四边形","任意四边形","一般三角形","等腰梯形"],"ans":3,"exp":"等腰梯形沿上下底中点的连线对折可以重合；一般平行四边形不是轴对称图形。"},{"type":"mc","q":"将一张纸对折后剪出一个小图案，展开后得到的是（ ）图形。","opts":["放大","旋转","轴对称","平移"],"ans":2,"exp":"对折剪出再展开，两边完全对称。"}]},{"area":0,"type":"x","head":"判断对错（对的选“对”，错的选“错”）。","items":[{"type":"mc","q":"旋转后的图形形状会改变。","opts":["对","错"],"ans":1,"exp":"旋转只改变图形的方向和位置，形状、大小不变。"},{"type":"mc","q":"平移后的图形，形状和大小都不变，只是位置变了。","opts":["对","错"],"ans":0,"exp":"平移不改变图形的形状和大小。"},{"type":"mc","q":"正方形有 4 条对称轴。","opts":["对","错"],"ans":0,"exp":"正方形有 4 条对称轴。"}]},{"area":0,"type":"x","head":"解决问题。","items":[{"type":"mc","q":"拉开抽屉属于（ ）现象。","opts":["轴对称","旋转","平移","翻转"],"ans":2,"exp":"抽屉沿直线移动，是平移。"},{"type":"mc","q":"下面图形中，有 2 条对称轴的是：","opts":["长方形","圆","正方形","等边三角形"],"ans":0,"exp":"长方形有 2 条对称轴；正方形 4 条，圆有无数条。"},{"type":"mc","q":"风扇的扇叶转动属于（ ）现象。","opts":["旋转","轴对称","静止","平移"],"ans":0,"exp":"绕中心转动是旋转。"},{"type":"fill","q":"一个等边三角形有（ ）条对称轴。","ans":"3","exp":"等边三角形有 3 条对称轴。"},{"type":"mc","q":"把一个图形向右平移 4 格，再向左平移 2 格，最后相当于向右平移（ ）格。","opts":["4","2","6","1"],"ans":1,"exp":"4-2=2，净向右平移 2 格。"},{"type":"mc","q":"下面各组图形中，通过平移或旋转可以完全重合的是：","opts":["一个圆和一个长方形","两个大小不同的正方形","两个形状、大小完全相同的图形","两个形状不同的三角形"],"ans":2,"exp":"形状、大小完全相同的图形经过平移或旋转可以重合。"},{"type":"fill","q":"一个等腰三角形有（ ）条对称轴。","ans":"1","exp":"一般等腰三角形有 1 条对称轴。"},{"type":"mc","q":"下面的现象中，属于平移的是：","opts":["旋转的地球仪","钟表指针的转动","推拉窗户","转动的风车"],"ans":2,"exp":"推拉窗户沿直线移动，是平移。"}]}]},{"id":"u6","tag":"第六单元","title":"认识常见的数量关系（一）","icon":"🧮","kind":"单元测试","time":40,"parts":[{"area":0,"type":"x","head":"直接写出答案。","items":[{"type":"fill","q":"一支钢笔 8 元，买 5 支要（ ）元。","ans":"40","exp":"单价×数量=总价：8×5=40（元）。"},{"type":"fill","q":"一辆汽车每小时行 60 千米，3 小时行（ ）千米。","ans":"180","exp":"速度×时间=路程：60×3=180（千米）。"},{"type":"fill","q":"买 4 本同样的笔记本共 36 元，每本（ ）元。","ans":"9","exp":"总价÷数量=单价：36÷4=9（元）。"},{"type":"fill","q":"小明 2 分钟走了 120 米，平均每分钟走（ ）米。","ans":"60","exp":"路程÷时间=速度：120÷2=60（米/分）。"}]},{"area":0,"type":"x","head":"选一选（把正确答案的序号填在括号里）。","items":[{"type":"mc","q":"“单价、数量和总价”之间的数量关系是：","opts":["单价 × 总价 = 数量","单价 × 数量 = 总价","单价 + 数量 = 总价","数量 ÷ 单价 = 总价"],"ans":1,"exp":"每件商品的价钱叫单价，买了多少叫数量，一共用的钱叫总价。"},{"type":"mc","q":"“速度、时间和路程”之间的数量关系是：","opts":["路程 + 时间 = 速度","时间 ÷ 速度 = 路程","速度 ÷ 时间 = 路程","速度 × 时间 = 路程"],"ans":3,"exp":"每小时（每分钟）行的路程叫速度。"},{"type":"mc","q":"要求总价，必须知道（ ）。","opts":["单价和数量","速度和路程","单价和时间","路程和时间"],"ans":0,"exp":"总价 = 单价 × 数量。"},{"type":"mc","q":"买 3 个同样的皮球一共用了 27 元，求每个皮球多少元，应该用（ ）。","opts":["总价 ÷ 数量 = 单价","单价 ÷ 数量 = 总价","总价 × 数量 = 单价","单价 × 数量 = 总价"],"ans":0,"exp":"27÷3=9（元）。"},{"type":"mc","q":"一辆汽车 2 小时行了 100 千米，它的速度是（ ）。","opts":["50 千米/时","200 千米/时","100 千米/时","50 千米"],"ans":0,"exp":"100÷2=50（千米/时）。"}]},{"area":0,"type":"x","head":"判断对错（对的选“对”，错的选“错”）。","items":[{"type":"mc","q":"已知总价和单价，可以用“总价 ÷ 单价”求数量。","opts":["对","错"],"ans":0,"exp":"总价÷单价=数量。"},{"type":"mc","q":"已知路程和时间，求速度用“路程 ÷ 时间”。","opts":["对","错"],"ans":0,"exp":"速度=路程÷时间。"},{"type":"mc","q":"每盒牛奶 5 元，买 6 盒一共 30 元，这里的 5 元是总价。","opts":["对","错"],"ans":1,"exp":"5 元是单价（每盒的价钱），30 元才是总价。"}]},{"area":0,"type":"x","head":"解决问题。","items":[{"type":"mc","q":"橙汁每瓶 6 元，妈妈买了 7 瓶，一共花了多少元？","opts":["36 元","42 元","48 元","13 元"],"ans":1,"exp":"单价×数量=总价：6×7=42（元）。"},{"type":"fill","q":"一列火车每小时行驶 120 千米，5 小时行驶多少千米？","ans":"600","exp":"速度×时间=路程：120×5=600（千米）。"},{"type":"mc","q":"李叔叔骑车每小时行 15 千米，从家到公园行了 4 小时，家到公园有多少千米？","opts":["60 千米","45 千米","19 千米","120 千米"],"ans":0,"exp":"15×4=60（千米）。"},{"type":"fill","q":"买 5 支同样的铅笔用了 15 元，买 8 支这样的铅笔要（ ）元。","ans":"24","exp":"每支 15÷5=3（元），8 支 3×8=24（元）。"},{"type":"mc","q":"小明和小红同时从学校出发，小明每分钟走 60 米，走了 4 分钟；小红每分钟走 50 米，走了 5 分钟。谁走的路程远？","opts":["一样远","小明","小红","无法比较"],"ans":2,"exp":"小明 60×4=240（米）；小红 50×5=250（米），小红走得远。"},{"type":"fill","q":"爸爸开车从甲地到乙地，速度是 80 千米/时，行了 3 小时，甲乙两地相距（ ）千米。","ans":"240","exp":"80×3=240（千米）。"},{"type":"fill","q":"一台机器每小时加工 35 个零件，4 小时加工（ ）个。","ans":"140","exp":"35×4=140（个）。"},{"type":"mc","q":"买 6 支同样的钢笔一共用了 48 元，每支钢笔多少元？下面列式正确的是：","opts":["48 ÷ 6","48 + 6","48 × 6","48 ÷ 8"],"ans":0,"exp":"总价÷数量=单价。"}]}]},{"id":"u7","tag":"第七单元","title":"角的初步认识","icon":"📐","kind":"单元测试","time":40,"parts":[{"area":0,"type":"x","head":"直接写出答案。","items":[{"type":"fill","q":"一个角有（ ）个顶点。","ans":"1","exp":"角有 1 个顶点和 2 条边。"},{"type":"fill","q":"一个直角是（ ）度。","ans":"90","exp":"直角是 90°。"},{"type":"fill","q":"填“锐”或“钝”：比直角大的角叫作（ ）角。","ans":"钝","exp":"比直角大的是钝角，比直角小的是锐角。"},{"type":"fill","q":"一个直角三角形有（ ）个直角。","ans":"1","exp":"三角形中最多只有 1 个直角。"}]},{"area":0,"type":"x","head":"选一选（把正确答案的序号填在括号里）。","items":[{"type":"mc","q":"角的大小与（ ）有关。","opts":["两条边的长短","边画得粗细","两条边张开的大小","顶点的位置"],"ans":2,"exp":"角的大小只与两边张开的大小有关，与边的长短无关。"},{"type":"mc","q":"下面各角中，是钝角的是：","opts":["比直角小的角","两条边重合的角","比直角大的角","等于直角的角"],"ans":2,"exp":"比直角大的是钝角，比直角小的是锐角。"},{"type":"mc","q":"用三角尺上的直角判断一个角是不是直角，要把三角尺直角的顶点和角的（ ）重合。","opts":["顶点和一条边","两条边","一条边","顶点"],"ans":3,"exp":"判断直角时，直角顶点对准角的顶点，一条直角边对齐角的一条边。"},{"type":"mc","q":"下面说法正确的是：","opts":["边越长角越大","角的大小由边长决定","边越短角越小","角的大小与边的长短无关"],"ans":3,"exp":"角的大小只与两边张开的大小有关。"},{"type":"mc","q":"一个三角形中最多有（ ）个直角。","opts":[1,"3","0","2"],"ans":0,"exp":"三角形中最多只有 1 个直角。"}]},{"area":0,"type":"x","head":"判断对错（对的选“对”，错的选“错”）。","items":[{"type":"mc","q":"角的两条边越长，角就越大。","opts":["对","错"],"ans":1,"exp":"角的大小与边的长短无关，只与两边张开的大小有关。"},{"type":"mc","q":"锐角比直角小。","opts":["对","错"],"ans":0,"exp":"锐角 < 直角 < 钝角。"},{"type":"mc","q":"一个角的两条边都是直的。","opts":["对","错"],"ans":0,"exp":"角是由一个顶点引出的两条直的边组成的。"}]},{"area":0,"type":"x","head":"解决问题。","items":[{"type":"mc","q":"三角尺上有（ ）个直角。","opts":["2",1,"0","3"],"ans":1,"exp":"每块三角尺都有 1 个直角。"},{"type":"mc","q":"钟面上 3 时整，时针和分针组成的角是（ ）。","opts":["钝角","直角","锐角","平角"],"ans":1,"exp":"3 时整时针指 3，分针指 12，成直角。"},{"type":"mc","q":"一个正方形的四个角都是（ ）。","opts":["直角","锐角","平角","钝角"],"ans":0,"exp":"正方形四个角都是直角。"},{"type":"fill","q":"从一点引出 3 条射线，一共可以组成（ ）个角。","ans":"3","exp":"3 条射线两两组成角，共有 3 个角。"},{"type":"mc","q":"钟面上 6 时整，时针和分针成（ ）。","opts":["锐角","钝角","直角","平角"],"ans":3,"exp":"6 时整时针和分针成一条直线，是平角。"},{"type":"mc","q":"把一张圆形纸片对折两次，折出的角是（ ）。","opts":["直角","锐角","平角","钝角"],"ans":0,"exp":"圆对折两次，折出的角是直角。"},{"type":"fill","q":"一个角有（ ）条边。","ans":"2","exp":"角有 1 个顶点、2 条边。"},{"type":"mc","q":"钟面上 9 时整，时针和分针组成的角是（ ）。","opts":["钝角","直角","平角","锐角"],"ans":1,"exp":"9 时整，时针指 9，分针指 12，成直角。"}]}]},{"id":"u8","tag":"第八单元","title":"数据整理","icon":"📊","kind":"单元测试","time":40,"parts":[{"area":0,"type":"x","head":"直接写出答案。","items":[{"type":"fill","q":"用“正”字记数，一个“正”字表示（ ）个数。","ans":"5","exp":"“正”字有 5 画，每画代表 1 个数。"},{"type":"fill","q":"调查中，画了 3 个完整的“正”字，表示（ ）人。","ans":"15","exp":"每个“正”字表示 5，3×5=15。"},{"type":"fill","q":"统计表里，男生 12 人，女生 15 人，全班一共有（ ）人。","ans":"27","exp":"12+15=27（人）。"},{"type":"fill","q":"喜欢跳绳的有 8 人，喜欢踢球的有 6 人，喜欢跳绳的比喜欢踢球的多（ ）人。","ans":"2","exp":"8-6=2（人）。"}]},{"area":0,"type":"x","head":"选一选（把正确答案的序号填在括号里）。","items":[{"type":"mc","q":"整理数据时，下面方法比较合适的是：","opts":["猜一猜","用画“正”字的方法记录","用眼睛随便看看","只记自己喜欢的数据"],"ans":1,"exp":"画“正”字记录数据方便、准确。"},{"type":"mc","q":"要了解全班同学最喜欢的水果，应该对（ ）进行调查。","opts":["只有几个同学","老师","一个人","全班每一位同学"],"ans":3,"exp":"调查要尽量全面。"},{"type":"mc","q":"条形统计图中，直条越长表示数量越（ ）。","opts":["少","不确定","一样","多"],"ans":3,"exp":"直条越长，表示数量越多。"},{"type":"mc","q":"下面说法正确的是：","opts":["统计数据没有用","整理数据的方法有很多，如画“正”字、列统计表、画统计图","数据整理可以随便填","只用数字记，不用检查"],"ans":1,"exp":"整理数据的方法多样，要如实记录。"},{"type":"mc","q":"统计时，漏记了一个数据，结果会（ ）。","opts":["变成正确的","更准确","不准确","没有影响"],"ans":2,"exp":"遗漏数据会让统计结果不准确。"}]},{"area":0,"type":"x","head":"判断对错（对的选“对”，错的选“错”）。","items":[{"type":"mc","q":"收集数据时，可以用画“正”字的方法来记录。","opts":["对","错"],"ans":0,"exp":"画“正”字是常用的记录方法。"},{"type":"mc","q":"整理数据后，我们可以从统计表或统计图中看出结果。","opts":["对","错"],"ans":0,"exp":"统计表和统计图都能反映数据结果。"},{"type":"mc","q":"调查几个同学就够了，不用调查全班。","opts":["对","错"],"ans":1,"exp":"要了解全班的情况，应该尽量调查每一位同学。"}]},{"area":0,"type":"x","head":"解决问题。","items":[{"type":"mc","q":"三（2）班同学最喜欢的运动统计：跳绳 13 人、踢球 8 人、跑步 9 人。喜欢跳绳的比喜欢踢球的多多少人？","opts":["5 人","3 人","6 人","4 人"],"ans":0,"exp":"13-8=5（人）。"},{"type":"fill","q":"上面的统计中（跳绳 13 人、踢球 8 人、跑步 9 人），全班一共调查了多少人？","ans":"30","exp":"13+8+9=30（人）。"},{"type":"mc","q":"若用“正”字记录跳绳的 13 人，应画（ ）。","opts":["2 个“正”字","2 个“正”字多 3 画","2 个“正”字多 2 画","3 个“正”字"],"ans":1,"exp":"13=5+5+3。"},{"type":"mc","q":"二（1）班喜欢苹果的 10 人、喜欢梨的 6 人、喜欢香蕉的 9 人（每人只选一种）。喜欢苹果的比喜欢香蕉的多（ ）人。","opts":["2","3",1,"4"],"ans":2,"exp":"10-9=1（人）。"},{"type":"fill","q":"上题中（苹果 10 人、梨 6 人、香蕉 9 人），一共调查了多少人？","ans":"25","exp":"10+6+9=25（人）。"},{"type":"mc","q":"统计图中，喜欢梨的直条比喜欢苹果的直条（ ）。","opts":["长","一样长","短","粗"],"ans":2,"exp":"梨 6 人少于苹果 10 人，直条短。"},{"type":"fill","q":"用“正”字记录，4 个“正”字表示（ ）个数据。","ans":"20","exp":"4×5=20。"},{"type":"mc","q":"要记录每种天气出现的天数，用（ ）的方法最合适。","opts":["画“正”字","随便画圈","记在心里","只打一个“√”不数"],"ans":0,"exp":"画“正”字记录清楚、方便数。"}]}]},{"id":"u9","tag":"第九单元","title":"数学百花园","icon":"🌸","kind":"单元测试","time":40,"parts":[{"area":0,"type":"x","head":"直接写出答案。","items":[{"type":"fill","q":"2 件上衣和 3 条裤子，一共有（ ）种不同的搭配方法。","ans":"6","exp":"2×3=6（种）。"},{"type":"fill","q":"3 种颜色的帽子和 2 种颜色的围巾，一顶帽子配一条围巾，有（ ）种搭配。","ans":"6","exp":"3×2=6（种）。"},{"type":"fill","q":"用 1、2、3 三张数字卡片，能排出（ ）个不同的两位数（数字不重复）。","ans":"6","exp":"3×2=6（个）。"},{"type":"fill","q":"从 3 个同学中选 2 人参加比赛，一共有（ ）种选法。","ans":"3","exp":"3 个同学两两组合，有 3 种。"}]},{"area":0,"type":"x","head":"选一选（把正确答案的序号填在括号里）。","items":[{"type":"mc","q":"解决搭配问题，要想不重复、不遗漏，最重要的是：","opts":["只写一种","随便想","按一定的顺序有条理地思考","猜一猜"],"ans":2,"exp":"有序思考才能做到不重不漏。"},{"type":"mc","q":"用 0、1、2 组成两位数（数字不重复，0 不能在十位），能组成（ ）个。","opts":["6 个","5 个","4 个","3 个"],"ans":2,"exp":"能组成 10、12、20、21，共 4 个。"},{"type":"mc","q":"小明从家到学校有 2 条路，从学校到图书馆有 3 条路，从家经学校到图书馆有（ ）条不同的路。","opts":["3 条","5 条","6 条","2 条"],"ans":2,"exp":"2×3=6（条）。"},{"type":"mc","q":"用 2、4、6 组成两位数（数字不重复），下面排列有遗漏的一组是：","opts":["24、26、42、46、62、64","24、26、42、46、62","24、26、42、62","24、42、62、26、46、64"],"ans":2,"exp":"24、26、42、62 少了 46、64。"},{"type":"mc","q":"数一数、排一排时，要注意（ ）。","opts":["不用检查","只数看得见的","观察排列的规律，有序地数","随意数"],"ans":2,"exp":"有序观察、按规律数才能不重不漏。"}]},{"area":0,"type":"x","head":"判断对错（对的选“对”，错的选“错”）。","items":[{"type":"mc","q":"搭配时按顺序思考，可以做到不重复、不遗漏。","opts":["对","错"],"ans":0,"exp":"有序思考，不重不漏。"},{"type":"mc","q":"用 1、2、3 三个数字组成没有重复数字的两位数，一共能组成 6 个。","opts":["对","错"],"ans":0,"exp":"12、13、21、23、31、32，共 6 个。"},{"type":"mc","q":"从 4 个人中选出 2 个人做值日，有 8 种选法。","opts":["对","错"],"ans":1,"exp":"共有 6 种选法。"}]},{"area":0,"type":"x","head":"解决问题。","items":[{"type":"mc","q":"食堂今天的早餐有 3 种主食和 2 种饮料，每份早餐选 1 种主食和 1 种饮料，有（ ）种搭配。","opts":["5 种","6 种","2 种","3 种"],"ans":1,"exp":"3×2=6（种）。"},{"type":"fill","q":"用 4、5、6 三张数字卡片，能排出（ ）个不同的两位数（数字不重复）。","ans":"6","exp":"3×2=6（个）。"},{"type":"mc","q":"小华有 2 本故事书和 3 本科技书，从中选一本故事书和一本科技书，有（ ）种选法。","opts":["3 种","4 种","5 种","6 种"],"ans":3,"exp":"2×3=6（种）。"},{"type":"fill","q":"从 A 地到 B 地有 3 条路，从 B 地到 C 地有 2 条路，从 A 地经过 B 地到 C 地有（ ）条不同的走法。","ans":"6","exp":"3×2=6（条）。"},{"type":"mc","q":"用数字卡片 1、2、3 和 0 组成两位数（数字不重复），一共能组成（ ）个。","opts":["9 个","6 个","12 个","4 个"],"ans":0,"exp":"十位是 1、2、3 各 3 种，3×3=9（个）。"},{"type":"mc","q":"3 位同学排成一排照相，一共有（ ）种不同的排法。","opts":["6 种","3 种","4 种","9 种"],"ans":0,"exp":"3×2×1=6（种）。"},{"type":"fill","q":"用 1、2 两张数字卡片可以组成（ ）个不同的两位数。","ans":"2","exp":"12、21，共 2 个。"},{"type":"mc","q":"有 4 种主食和 2 种汤，选 1 种主食和 1 种汤，有（ ）种搭配。","opts":["4 种","6 种","8 种","2 种"],"ans":2,"exp":"4×2=8（种）。"}]}]},{"id":"u10","tag":"综合实践","title":"做聪明的时间管理者","icon":"⏰","kind":"单元测试","time":40,"parts":[{"area":0,"type":"x","head":"直接写出答案。","items":[{"type":"fill","q":"1 时 = （ ）分","ans":"60","exp":"1 时 = 60 分。"},{"type":"fill","q":"1 分 = （ ）秒","ans":"60","exp":"1 分 = 60 秒。"},{"type":"fill","q":"从 8:10 到 8:45，经过了（ ）分钟。","ans":"35","exp":"45-10=35（分钟）。"},{"type":"fill","q":"小明 7:30 起床，用 10 分钟穿好衣服，穿好衣服的时刻是 7:（ ）。","ans":"40","exp":"7 时 30 分 + 10 分 = 7 时 40 分。"}]},{"area":0,"type":"x","head":"选一选（把正确答案的序号填在括号里）。","items":[{"type":"mc","q":"上午 8:00 开始上课，8:40 下课，一节课上了（ ）。","opts":["45 分钟","8 分钟","40 秒","40 分钟"],"ans":3,"exp":"8:40-8:00=40 分钟。"},{"type":"mc","q":"下面（ ）的作息安排最合理。","opts":["边写作业边看电视","一直玩不写作业","熬夜到很晚","先完成作业，再适当休息和玩耍"],"ans":3,"exp":"合理规划时间，劳逸结合。"},{"type":"mc","q":"下午 3:00 用 24 时计时法表示是（ ）。","opts":["13:00","3:00","下午 3:00","15:00"],"ans":3,"exp":"下午时刻加 12：3+12=15。"},{"type":"mc","q":"下面时间单位换算正确的是：","opts":["1 分 = 100 秒","1 时 = 100 分","1 时 = 60 分","1 时 = 30 分"],"ans":2,"exp":"1 时=60 分，1 分=60 秒。"},{"type":"mc","q":"计算经过时间，下面方法正确的是：","opts":["随便减一个","用开始时刻减结束时刻","用结束时刻减去开始时刻","把两个时刻相加"],"ans":2,"exp":"经过时间 = 结束时刻 - 开始时刻。"}]},{"area":0,"type":"x","head":"判断对错（对的选“对”，错的选“错”）。","items":[{"type":"mc","q":"1 时 = 60 分，1 分 = 60 秒。","opts":["对","错"],"ans":0,"exp":"时间单位换算。"},{"type":"mc","q":"从 9:00 到 9:30，经过了 30 分钟。","opts":["对","错"],"ans":0,"exp":"9:30-9:00=30 分钟。"},{"type":"mc","q":"时间很宝贵，我们不用提前规划，想做什么就做什么。","opts":["对","错"],"ans":1,"exp":"要合理安排时间，做时间的主人。"}]},{"area":0,"type":"x","head":"解决问题。","items":[{"type":"mc","q":"电影 14:00 开始，15:30 结束，一共放映了（ ）。","opts":["1 时 20 分","2 时","30 分","1 时 30 分"],"ans":3,"exp":"15:30-14:00=1 时 30 分。"},{"type":"fill","q":"小红 8:20 开始写作业，8:55 写完，她写作业用了（ ）分钟。","ans":"35","exp":"55-20=35（分钟）。"},{"type":"mc","q":"妈妈用电饭锅煮饭需要 30 分钟，想让米饭在 12:00 煮好，应该（ ）开始煮。","opts":["12:30","11:00","10:30","11:30"],"ans":3,"exp":"12:00 往前推 30 分钟是 11:30。"},{"type":"fill","q":"小军做作业用了 40 分钟，9:00 开始，他做完的时刻是 9:（ ）。","ans":"40","exp":"9:00 + 40 分 = 9:40。"},{"type":"mc","q":"上午第二节课 9:10 上课，9:50 下课，课间休息 10 分钟，第三节课（ ）上课。","opts":["10:00","10:10","9:60","9:55"],"ans":0,"exp":"9:50+10 分=10:00。"},{"type":"mc","q":"小明周六上午计划：写作业 1 小时，练琴 30 分钟，看书 20 分钟。他一共需要（ ）。","opts":["1 时 20 分","1 时 30 分","2 时 10 分","1 时 50 分"],"ans":3,"exp":"60+30+20=110 分钟=1 时 50 分。"},{"type":"fill","q":"2 时 = （ ）分","ans":"120","exp":"2×60=120（分）。"},{"type":"mc","q":"小明 7:50 出门，走了 15 分钟到学校，到校时刻是（ ）。","opts":["8:00","7:65","8:10","8:05"],"ans":3,"exp":"7 时 50 分 + 15 分 = 8 时 5 分。"}]}]},{"id":"mid","tag":"期中","title":"测试卷","icon":"🧮","kind":"综合测试","time":60,"range":"第一 ~ 四单元","parts":[{"area":0,"type":"x","head":"直接写出得数。","items":[{"type":"fill","q":"20 × 3 = ?","ans":"60","exp":"2 个十 × 3 = 6 个十，就是 60。"},{"type":"fill","q":"12 × 4 = ?","ans":"48","exp":"10×4=40，2×4=8，40+8=48。"},{"type":"fill","q":"60 ÷ 3 = ?","ans":"20","exp":"6 个十 ÷ 3 = 2 个十，就是 20。"},{"type":"fill","q":"84 ÷ 4 = ?","ans":"21","exp":"8÷4=2，4÷4=1，得 21。"},{"type":"fill","q":"5 千米 = （ ）米","ans":"5000","exp":"1 千米=1000 米，5 千米=5000 米。"},{"type":"fill","q":"8 厘米 = （ ）毫米","ans":"80","exp":"1 厘米=10 毫米，8 厘米=80 毫米。"}]},{"area":0,"type":"x","head":"选一选。","items":[{"type":"mc","q":"笔算多位数乘一位数时，应该从哪一位算起？","opts":["最高位","十位","百位","个位"],"ans":3,"exp":"从个位乘起，一位一位地乘。"},{"type":"mc","q":"250 × 4 的积的末尾有几个 0？","opts":["1 个","2 个","3 个","4 个"],"ans":2,"exp":"250×4=1000，末尾有 3 个 0。"},{"type":"mc","q":"从不同位置观察同一个物体，看到的形状（ ）。","opts":["一定相同","和位置无关","一定不同","可能不同"],"ans":3,"exp":"从前面、侧面、上面观察，看到的形状可能不同。"},{"type":"mc","q":"从正面看到的图形是圆形的物体可能是：","opts":["字典","球","长方体","正方体"],"ans":1,"exp":"球从任何方向看都是圆形。"},{"type":"mc","q":"从北京到天津的距离大约是 130（ ），用哪个长度单位合适？","opts":["毫米","千米","米","分米"],"ans":1,"exp":"两个城市之间的距离用千米。"},{"type":"mc","q":"在有余数的除法里，余数必须（ ）除数。","opts":["大于或等于","等于","大于","小于"],"ans":3,"exp":"余数一定要比除数小。"}]},{"area":0,"type":"x","head":"判断对错。","items":[{"type":"mc","q":"0 和任何数相乘都得 0。","opts":["对","错"],"ans":0,"exp":"任何数乘 0 都得 0。"},{"type":"mc","q":"1 千米就是 1000 米。","opts":["对","错"],"ans":0,"exp":"1 千米=1000 米。"},{"type":"mc","q":"0 ÷ 9 = 9。","opts":["对","错"],"ans":1,"exp":"0 除以任何不是 0 的数都得 0，0÷9=0。"}]},{"area":0,"type":"x","head":"解决问题。","items":[{"type":"mc","q":"学校买来 3 箱图书，每箱 25 本，一共买了多少本？","opts":["75 本","85 本","28 本","50 本"],"ans":0,"exp":"25×3=75（本）。"},{"type":"fill","q":"25 × 4 × 2 = ?","ans":"200","exp":"25×4=100，100×2=200。"},{"type":"mc","q":"桌上放着一个竖放的圆柱形茶叶罐，从上面看到的是（ ）。","opts":["正方形","长方形","圆形","三角形"],"ans":2,"exp":"竖放的圆柱，从上面看是圆形。"},{"type":"fill","q":"一根绳子长 2 米，剪去 5 分米，还剩多少分米？","ans":"15","exp":"2 米=20 分米，20-5=15（分米）。"},{"type":"fill","q":"一道除法题，除数是 6，商是 14，余数是 5，被除数是多少？","ans":"89","exp":"6×14+5=89。"}]}]},{"id":"fin","tag":"期末","title":"测试卷","icon":"🏆","kind":"综合测试","time":60,"range":"全册","parts":[{"area":0,"type":"x","head":"直接写出得数。","items":[{"type":"fill","q":"300 × 4 = ?","ans":"1200","exp":"3 个百 × 4 = 12 个百，就是 1200。"},{"type":"fill","q":"12 × 4 = ?","ans":"48","exp":"10×4=40，2×4=8，40+8=48。"},{"type":"fill","q":"60 ÷ 3 = ?","ans":"20","exp":"6 个十 ÷ 3 = 2 个十，就是 20。"},{"type":"fill","q":"84 ÷ 4 = ?","ans":"21","exp":"8÷4=2，4÷4=1，得 21。"},{"type":"fill","q":"5 千米 = （ ）米","ans":"5000","exp":"1 千米=1000 米，5 千米=5000 米。"},{"type":"fill","q":"从 8:10 到 8:45，经过了（ ）分钟。","ans":"35","exp":"45-10=35（分钟）。"}]},{"area":0,"type":"x","head":"选一选。","items":[{"type":"mc","q":"下面属于平移现象的是：","opts":["风车的转动","电梯上下运动","摩天轮的转动","钟表时针的转动"],"ans":1,"exp":"沿直线运动、方向不变是平移；绕点转动是旋转。"},{"type":"mc","q":"“速度、时间和路程”之间的数量关系是：","opts":["路程 + 时间 = 速度","时间 ÷ 速度 = 路程","速度 ÷ 时间 = 路程","速度 × 时间 = 路程"],"ans":3,"exp":"每小时（每分钟）行的路程叫速度。"},{"type":"mc","q":"角的大小与（ ）有关。","opts":["两条边的长短","边画得粗细","两条边张开的大小","顶点的位置"],"ans":2,"exp":"角的大小只与两边张开的大小有关，与边的长短无关。"},{"type":"mc","q":"要了解全班同学最喜欢的水果，应该对（ ）进行调查。","opts":["只有几个同学","老师","一个人","全班每一位同学"],"ans":3,"exp":"调查要尽量全面。"},{"type":"mc","q":"用 0、1、2 组成两位数（数字不重复，0 不能在十位），能组成（ ）个。","opts":["6 个","5 个","4 个","3 个"],"ans":2,"exp":"能组成 10、12、20、21，共 4 个。"},{"type":"mc","q":"下午 3:00 用 24 时计时法表示是（ ）。","opts":["13:00","3:00","下午 3:00","15:00"],"ans":3,"exp":"下午时刻加 12：3+12=15。"}]},{"area":0,"type":"x","head":"判断对错。","items":[{"type":"mc","q":"旋转后的图形形状会改变。","opts":["对","错"],"ans":1,"exp":"旋转只改变图形的方向和位置，形状、大小不变。"},{"type":"mc","q":"角的两条边越长，角就越大。","opts":["对","错"],"ans":1,"exp":"角的大小与边的长短无关，只与两边张开的大小有关。"},{"type":"mc","q":"从 4 个人中选出 2 个人做值日，有 8 种选法。","opts":["对","错"],"ans":1,"exp":"共有 6 种选法。"}]},{"area":0,"type":"x","head":"解决问题。","items":[{"type":"fill","q":"一列火车每小时行驶 120 千米，5 小时行驶多少千米？","ans":"600","exp":"速度×时间=路程：120×5=600（千米）。"},{"type":"mc","q":"钟面上 6 时整，时针和分针成（ ）。","opts":["锐角","钝角","直角","平角"],"ans":3,"exp":"6 时整时针和分针成一条直线，是平角。"},{"type":"fill","q":"上面的统计中（跳绳 13 人、踢球 8 人、跑步 9 人），全班一共调查了多少人？","ans":"30","exp":"13+8+9=30（人）。"},{"type":"mc","q":"3 位同学排成一排照相，一共有（ ）种不同的排法。","opts":["6 种","3 种","4 种","9 种"],"ans":0,"exp":"3×2×1=6（种）。"},{"type":"mc","q":"小明周六上午计划：写作业 1 小时，练琴 30 分钟，看书 20 分钟。他一共需要（ ）。","opts":["1 时 20 分","1 时 30 分","2 时 10 分","1 时 50 分"],"ans":3,"exp":"60+30+20=110 分钟=1 时 50 分。"}]}]}];
+
+/* ================= 工具 ================= */
+const $ = id => document.getElementById(id);
+const CN = ['一','二','三','四','五','六','七','八','九','十'];
+const AREA = ['', ''];
+const SAVE_KEY = 'mathExam_bjb3_v1';
+
+function normAns(s){
+  s = String(s==null?'':s).trim().replace(/\s+/g,'').replace(/[０-９]/g, d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0));
+  return s.toLowerCase();
+}
+function normLetter(s){
+  s = String(s||'').replace(/[^a-zA-Z]/g,'');
+  if(!s) return '';
+  return s[s.length-1].toLowerCase();
+}
+function normSent(s){
+  return String(s||'').replace(/\s+([.,!?])/g,'$1').replace(/\s+/g,' ').trim().toLowerCase();
+}
+function starsFor(score){ return score>=95?3:score>=85?2:score>=70?1:0; }
+function paperShort(p){
+  if(p.id==='mid') return '期中';
+  if(p.id==='fin') return '期末';
+  return p.tag.replace('Unit ','U');
+}
+function paperHeading(p){
+  if(p.id==='mid') return '期中测试卷';
+  if(p.id==='fin') return '期末测试卷';
+  return p.tag + ' ' + p.title + ' 单元测试卷';
+}
+
+/* ================= 状态 ================= */
+let state = {best:{}, unlocked:0};
+function loadState(){
+  try{ state = Object.assign({best:{}, unlocked:0}, JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')); }catch(e){}
+  if(!state.best) state.best = {};
+}
+function saveState(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){} }
+function totalStars(){
+  return Object.values(state.best).reduce((s,b)=>s+(b.stars||0),0);
+}
+
+/* ================= 音频 ================= */
+let curAudio = null;
+function playKey(k){
+  const src = AUDIO_SRC[k];
+  if(!src) return;
+  try{
+    if(curAudio){ try{ curAudio.pause(); curAudio.currentTime = 0; }catch(e){} }
+    curAudio = new Audio(src);
+    const p = curAudio.play();
+    if(p && p.catch) p.catch(()=>{ ttsSay(SAY[k]||''); });
+  }catch(e){ ttsSay(SAY[k]||''); }
+}
+function ttsSay(text){
+  if(!text || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang='en-US'; u.rate=.82;
+    setTimeout(()=>{ try{ speechSynthesis.speak(u); }catch(e){} }, 60);
+  }catch(e){}
+}
+
+/* ================= 彩带 & 屏幕 ================= */
+function confetti(){
+  const layer = $('confettiLayer');
+  const chars = ['⭐','🎉','🌈','✨','🍬','🌟'];
+  for(let i=0;i<30;i++){
+    const s = document.createElement('span');
+    s.className = 'confetti';
+    s.textContent = chars[Math.floor(Math.random()*chars.length)];
+    s.style.left = Math.random()*100+'%';
+    s.style.animationDuration = (1.7+Math.random()*1.4)+'s';
+    s.style.animationDelay = (Math.random()*.4)+'s';
+    layer.appendChild(s);
+    setTimeout(()=>s.remove(), 3500);
+  }
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ================= 首页 ================= */
+function renderHome(){
+  loadState();
+  $('starCount').textContent = totalStars();
+  $('doneCount').textContent = PAPERS.filter(p=>p.id in state.best).length;
+  $('planTags').innerHTML = PAPERS.map((p,i)=>{
+    return `<span class="plantag ${p.id in state.best?'done':''}">${i+1}. ${paperShort(p)}${p.id in state.best?' ✓':''}</span>`;
+  }).join('');
+  $('paperList').innerHTML = PAPERS.map((p,i)=>{
+    const locked = false;
+    const b = state.best[p.id];
+    const bestTxt = b
+      ? `最高分 ${b.score}分 ${b.stars ? '⭐'.repeat(b.stars) : '💪'}`
+      : (locked ? '🔒 先通过上一套（60分过关）' : '✨ 等待挑战');
+    return `<div class="pcard ${locked?'locked':''} ${b?'done':''}">
+      <div class="picon">${p.icon}</div>
+      <div class="pinfo">
+        <div class="ptitle">第${i+1}关 · ${paperHeading(p)}</div>
+        <div class="psub">${p.kind} · 20 题 · 满分 100 分 · ${p.time} 分钟${p.range?' · '+p.range:''}</div>
+        <div class="pbest">${bestTxt}</div>
+      </div>
+      <button class="pbtn" data-start="${i}" ${locked?'disabled':''}>${b?'再挑战':(locked?'未解锁':'开始')}</button>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-start]').forEach(btn=>{
+    btn.onclick = () => { if(btn.disabled) return; startPaper(+btn.dataset.start); };
+  });
+}
+
+/* ================= 试卷 ================= */
+let current = null;   // {idx, answers, submitted, review, result}
+let flatItems = [];   // [{part, item}]
+
+function buildFlat(paper){
+  const flat = [];
+  paper.parts.forEach(part=> part.items.forEach(item=> flat.push({part, item})));
+  return flat;
+}
+
+function startPaper(idx){
+  const paper = PAPERS[idx];
+  flatItems = buildFlat(paper);
+  current = { idx, answers: new Array(flatItems.length).fill(null), submitted:false, review:false, result:null };
+  $('examTitle').textContent = `第 ${idx+1}/12 套 · ${paperHeading(paper)}`;
+  renderExam(false);
+  updateProgress();
+  $('btnSubmit').style.display = '';
+  showScreen('screen-exam');
+}
+
+function renderExam(review){
+  const p = PAPERS[current.idx];
+  current.review = !!review;
+  let gi = 0, partNo = 0, lastArea = -1;
+  let html = `<div class="paperhead">
+      <div class="ph-top">北京版（新教材）三年级上册 · 数学</div>
+      <h2>${paperHeading(p)}</h2>
+      <div class="ph-meta">时间：${p.time}分钟　　满分：100分${p.range?'　　（范围：'+p.range+'）':''}</div>
+      <div class="ph-line"><span>学校：<i></i></span><span>班级：<i></i></span><span>姓名：<b>大睿</b></span><span>得分：<i></i></span></div>
+    </div>`;
+
+  p.parts.forEach(part=>{
+    if(part.area !== lastArea){ html += `<div class="area">${AREA[part.area]}</div>`; lastArea = part.area; }
+    html += `<div class="part"><div class="parthead">${CN[partNo]}、${part.head}<span class="pscore">（每小题5分，共${part.items.length*5}分）</span></div>`;
+    if(part.passage) html += `<div class="passage">${part.passage}</div>`;
+    part.items.forEach((it, ii)=>{
+      html += renderItem(part, it, gi, ii+1);
+      gi++;
+    });
+    html += '</div>';
+    partNo++;
+  });
+
+  $('paperBox').innerHTML = html;
+  if(review){
+    $('paperBox').classList.add('review');
+    $('btnSubmit').style.display = 'none';
+    applyReview();
+    $('examProgress').textContent = `得分 ${current.result.score} / 100`;
+  }else{
+    $('paperBox').classList.remove('review');
+  }
+}
+
+function renderItem(part, it, gi, n){
+  const t = it.type || part.type;
+  if(t === 'fill'){
+    return `<div class="q" data-gi="${gi}">
+      <div class="qline"><span class="qno">${n}.</span><span class="qtext">${it.q}</span><input class="mathin" data-gi="${gi}" autocomplete="off" spellcheck="false"></div>
+      <div class="ansline" data-ans="${gi}"></div>
+    </div>`;
+  }
+  if(t === 'neighbors'){
+    return `<div class="q" data-gi="${gi}">
+      <div class="qline"><span class="qno">${n}.</span>
+        <span class="nbr"><input class="nin" data-gi="${gi}" data-pos="0" maxlength="2" autocomplete="off" spellcheck="false"> <b class="nletter">${it.letter}</b> <input class="nin" data-gi="${gi}" data-pos="1" maxlength="2" autocomplete="off" spellcheck="false"></span>
+      </div>
+      <div class="ansline" data-ans="${gi}"></div>
+    </div>`;
+  }
+  if(t === 'order'){
+    return `<div class="q" data-gi="${gi}">
+      <div class="qline"><span class="qno">${n}.</span><span class="hint2">点下面的单词，按顺序组成句子。</span></div>
+      <div class="orderzone">
+        <div class="answerline" data-gi="${gi}"><span class="placeholder">点单词来造句…</span></div>
+        <div class="tokens" data-gi="${gi}">${it.tokens.map((tok,i)=>`<button class="tok" data-gi="${gi}" data-ti="${i}">${tok}</button>`).join('')}</div>
+      </div>
+      <div class="ansline" data-ans="${gi}"></div>
+    </div>`;
+  }
+  // 选择题类（听力 / 单选 / 不同类 / 情景 / 阅读判断）
+  const isTf = t === 'reading';
+  const opts = isTf ? ['T（正确）','F（错误）'] : it.opts;
+  const audioBtn = it.k ? `<button class="playbtn" data-play="${it.k}">🔊 听录音</button>` : '';
+  const qtext = it.q ? `<span class="qtext">${it.q}</span>` : '';
+  return `<div class="q" data-gi="${gi}">
+    <div class="qline"><span class="qno">${n}.</span>${audioBtn}${qtext}</div>
+    <div class="opts">${opts.map((o,i)=>`<button class="opt" data-gi="${gi}" data-opt="${i}"><i>${'ABCD'[i]}.</i>${o}</button>`).join('')}</div>
+    <div class="ansline" data-ans="${gi}"></div>
+  </div>`;
+}
+
+/* ================= 交互 ================= */
+function onPaperClick(e){
+  const play = e.target.closest('.playbtn');
+  if(play){ playKey(play.dataset.play); return; }
+  if(!current || current.submitted) return;
+
+  const opt = e.target.closest('.opt');
+  if(opt){
+    const gi = +opt.dataset.gi, oi = +opt.dataset.opt;
+    current.answers[gi] = oi;
+    document.querySelectorAll(`.opt[data-gi="${gi}"]`).forEach(b=>b.classList.remove('sel'));
+    opt.classList.add('sel');
+    updateProgress();
+    return;
+  }
+  const tok = e.target.closest('.tok');
+  if(tok){
+    const gi = +tok.dataset.gi, ti = +tok.dataset.ti;
+    let arr = current.answers[gi] || [];
+    if(tok.classList.contains('ansTok')){
+      arr = arr.filter(x=>x !== ti);
+    }else{
+      if(arr.includes(ti)) return;
+      arr = arr.concat([ti]);
+    }
+    current.answers[gi] = arr;
+    refreshOrder(gi);
+    updateProgress();
+  }
+}
+function refreshOrder(gi){
+  const it = flatItems[gi].item;
+  const arr = current.answers[gi] || [];
+  const zone = document.querySelector(`.answerline[data-gi="${gi}"]`);
+  if(!zone) return;
+  zone.innerHTML = arr.length
+    ? arr.map(ti=>`<button class="tok ansTok" data-gi="${gi}" data-ti="${ti}">${it.tokens[ti]}</button>`).join('')
+    : '<span class="placeholder">点单词来造句…</span>';
+  document.querySelectorAll(`.tokens[data-gi="${gi}"] .tok`).forEach(b=>{
+    b.classList.toggle('used', arr.includes(+b.dataset.ti));
+  });
+}
+function updateProgress(){
+  if(!current) return;
+  let done = 0;
+  flatItems.forEach((f, gi)=>{
+    const t = f.item.type || f.part.type;
+    if(t === 'fill'){
+      const inp = document.querySelector(`.mathin[data-gi="${gi}"]`);
+      if(inp && inp.value.trim()) done++;
+    }else if(t === 'neighbors'){
+      const ins = document.querySelectorAll(`.nin[data-gi="${gi}"]`);
+      if(ins.length === 2 && ins[0].value.trim() && ins[1].value.trim()) done++;
+    }else if(t === 'order'){
+      const arr = current.answers[gi];
+      if(arr && arr.length) done++;
+    }else{
+      if(current.answers[gi] != null) done++;
+    }
+  });
+  $('examProgress').textContent = `已答 ${done}/${flatItems.length}`;
+}
+
+/* ================= 批改 ================= */
+function gradeExam(){
+  let correct = 0;
+  const detail = [];
+  flatItems.forEach((f, gi)=>{
+    const part = f.part, it = f.item, t = it.type || part.type;
+    let ok = false, your = '', correctAns = '';
+    if(t === 'fill'){
+      const inp = document.querySelector(`.mathin[data-gi="${gi}"]`);
+      const v = inp ? inp.value.trim() : '';
+      current.answers[gi] = v;
+      ok = v !== '' && normAns(v) === normAns(it.ans);
+      your = v || '（未作答）';
+      correctAns = String(it.ans);
+    }else if(t === 'neighbors'){
+      const ins = document.querySelectorAll(`.nin[data-gi="${gi}"]`);
+      const b = ins[0] ? ins[0].value : '', a = ins[1] ? ins[1].value : '';
+      current.answers[gi] = {before:b, after:a};
+      ok = (normLetter(b) === normLetter(it.before)) && (normLetter(a) === normLetter(it.after));
+      correctAns = `${it.before} , ${it.after}`;
+      your = `${b.trim() || '（空）'} , ${a.trim() || '（空）'}`;
+    }else if(t === 'order'){
+      const arr = current.answers[gi] || [];
+      const sent = arr.map(i=>it.tokens[i]).join(' ');
+      ok = normSent(sent) === normSent(it.ans) && sent.trim() !== '';
+      your = sent ? normSent(sent) : '（未作答）';
+      correctAns = it.ans;
+    }else if(t === 'reading'){
+      const sel = current.answers[gi];
+      ok = sel === it.ans;
+      your = sel == null ? '（未作答）' : (sel === 0 ? 'T' : 'F');
+      correctAns = it.ans === 0 ? 'T' : 'F';
+    }else{
+      const sel = current.answers[gi];
+      ok = sel === it.ans;
+      your = sel == null ? '（未作答）' : it.opts[sel];
+      correctAns = it.opts[it.ans];
+    }
+    if(ok) correct++;
+    detail.push({gi, ok, your, correctAns, part, item: it});
+  });
+  const total = flatItems.length;
+  const score = Math.round(correct / total * 100);
+  return {correct, total, score, detail};
+}
+
+function submitExam(){
+  if(!current || current.submitted) return;
+  let unanswered = 0;
+  flatItems.forEach((f,gi)=>{
+    const t = f.item.type || f.part.type;
+    if(t === 'fill'){
+      const inp = document.querySelector(`.mathin[data-gi="${gi}"]`);
+      if(!(inp && inp.value.trim())) unanswered++;
+    }else if(t === 'neighbors'){
+      const ins = document.querySelectorAll(`.nin[data-gi="${gi}"]`);
+      if(!(ins[0] && ins[0].value.trim() && ins[1] && ins[1].value.trim())) unanswered++;
+    }else if(t === 'order'){
+      if(!(current.answers[gi] && current.answers[gi].length)) unanswered++;
+    }else{
+      if(current.answers[gi] == null) unanswered++;
+    }
+  });
+  if(unanswered > 0 && !window.confirm(`还有 ${unanswered} 题没有作答，确定交卷吗？`)) return;
+
+  const res = gradeExam();
+  current.result = res;
+  current.submitted = true;
+
+  const p = PAPERS[current.idx];
+  const passed = res.score >= 60;
+  const stars = starsFor(res.score);
+  const prev = state.best[p.id];
+  if(!prev || res.score > prev.score) state.best[p.id] = {score: res.score, stars};
+  if(passed) state.unlocked = Math.max(state.unlocked, Math.min(PAPERS.length-1, current.idx + 1));
+  saveState();
+
+  showResult(res, passed);
+}
+
+function showResult(res, passed){
+  const p = PAPERS[current.idx];
+  const score = res.score;
+  const stars = starsFor(score);
+  const msg = score>=95 ? '太棒了，满分小达人！'
+            : score>=85 ? '真厉害，继续保持！'
+            : score>=70 ? '不错哦，继续加油！'
+            : passed ? '及格啦，看看解析再练一练！'
+            : '没关系，看看解析再来一次！';
+  $('resultCard').innerHTML = `
+    <div class="resultemoji">${passed ? '🎉' : '💪'}</div>
+    <div class="resulth">${paperHeading(p)} · ${passed ? '通关成功！' : '继续加油！'}</div>
+    <div class="scorebig"><b>${score}</b><span>/ 100</span></div>
+    <div class="starsrow">${stars ? '⭐'.repeat(stars) : '🌱'}</div>
+    <div class="resultmsg">${msg}</div>
+    <div class="resultstats">
+      <div class="rstat"><b>${res.correct}/${res.total}</b><span>答对题数</span></div>
+      <div class="rstat"><b>${res.total - res.correct}</b><span>错题数</span></div>
+      <div class="rstat"><b>${passed ? '已过关' : '未过关'}</b><span>过关情况</span></div>
+    </div>
+    <div class="resultactions">
+      <button class="btn primary" id="btnReview">查看试卷解析</button>
+      <button class="btn green" id="btnAgain">再做一次</button>
+      <button class="btn ghost" id="btnHome2">返回列表</button>
+    </div>`;
+  showScreen('screen-result');
+  if(passed) confetti();
+  $('btnReview').onclick = () => { renderExam(true); showScreen('screen-exam'); window.scrollTo({top:0}); };
+  $('btnAgain').onclick = () => startPaper(current.idx);
+  $('btnHome2').onclick = () => { renderHome(); showScreen('screen-home'); };
+}
+
+function applyReview(){
+  const res = current.result;
+  res.detail.forEach(d=>{
+    const gi = d.gi, it = d.item, t = it.type || d.part.type;
+    const q = document.querySelector(`.q[data-gi="${gi}"]`);
+    if(q) q.classList.add(d.ok ? 'qok' : 'qbad');
+    const al = document.querySelector(`.ansline[data-ans="${gi}"]`);
+
+    if(t === 'fill'){
+      const inp = document.querySelector(`.mathin[data-gi="${gi}"]`);
+      if(inp){ inp.disabled = true; inp.value = current.answers[gi] || ''; inp.classList.add(d.ok ? 'nok' : 'nbad'); }
+      if(al) al.innerHTML = d.ok
+        ? `<span class="ok">✓ 正确</span><span class="exp">${it.exp||''}</span>`
+        : `<span class="no">✗ 正确答案：<b>${it.ans}</b></span><span class="exp">${it.exp||''}</span>`;
+      return;
+    }
+    if(t === 'neighbors'){
+      const ins = document.querySelectorAll(`.nin[data-gi="${gi}"]`);
+      const ua = current.answers[gi] || {};
+      if(ins[0]) ins[0].value = ua.before || '';
+      if(ins[1]) ins[1].value = ua.after || '';
+      ins.forEach(inp=>{
+        inp.disabled = true;
+        inp.classList.add(d.ok ? 'nok' : 'nbad');
+      });
+      if(al) al.innerHTML = d.ok
+        ? `<span class="ok">✓ 正确</span><span class="exp">${it.exp||''}</span>`
+        : `<span class="no">✗ 正确答案：<b>${d.correctAns}</b></span><span class="exp">${it.exp||''}</span>`;
+      return;
+    }
+    if(t === 'order'){
+      if(al) al.innerHTML = d.ok
+        ? `<span class="ok">✓ 正确</span><span class="exp">${it.exp||''}</span>`
+        : `<span class="no">✗ 正确答案：<b>${it.ans}</b></span><span class="exp">${it.exp||''}</span>`;
+      return;
+    }
+    // 选择题
+    const sel = current.answers[gi];
+    document.querySelectorAll(`.opt[data-gi="${gi}"]`).forEach(btn=>{
+      const oi = +btn.dataset.opt;
+      if(oi === it.ans) btn.classList.add('correct');
+      else if(sel === oi) btn.classList.add('wrong');
+    });
+    const say = it.k ? `听力原文：${SAY[it.k]}。 ` : '';
+    if(al){
+      al.innerHTML = d.ok
+        ? `<span class="ok">✓ 正确</span><span class="exp">${say}${it.exp||''}</span>`
+        : `<span class="no">✗ 正确答案：<b>${d.correctAns}</b></span><span class="exp">${say}${it.exp||''}</span>`;
+    }
+  });
+}
+
+/* ================= 启动 ================= */
+loadState();
+renderHome();
+$('paperBox').addEventListener('click', onPaperClick);
+$('paperBox').addEventListener('input', updateProgress);
+$('btnSubmit').onclick = submitExam;
+$('btnHome').onclick = () => { renderHome(); showScreen('screen-home'); };
+</script>
+</body>
+</html>
