@@ -213,10 +213,10 @@
       <div class="deco">🏝️</div>
       <div class="kicker">🎈 大睿来闯关！</div>
       <h1>单元测试大冒险</h1>
-      <p>6 个单元，每单元 6 站：词汇 → 字母 → 语法 → 交际 → 听力 → 综合挑战。不是只背单词，是把整个单元学懂！</p>
+      <p>6 个单元，每单元 6 站：词汇 → 字母 → 语法 → 交际 → 听力 → 综合挑战。每个单元、每一站都可以自由选择，想练哪站点哪站！</p>
     </div>
     <div class="ulist" id="unitList"></div>
-    <div class="footer-tip">每站答对一题得 ⭐，过关自动解锁下一站。<br>进度和星星会自动保存，随时回来继续。</div>
+    <div class="footer-tip">每站答对一题得 ⭐；6 个单元、每一站都可以自由选择，不用按顺序来。<br>进度和星星会自动保存，随时回来继续。</div>
   </section>
 
   <!-- 单元页：选小站 -->
@@ -375,13 +375,13 @@ function renderHome(){
   $('doneCount').textContent = doneStations;
   $('unitList').innerHTML = UNITS.map((u, ui)=>{
     const firstG = ui*6;
-    const locked = firstG > state.unlocked;
+    const locked = false;
     const done = unitDoneCount(ui);
     const dots = STATIONS.map((st, si)=>{
       const g = ui*6 + si;
       const b = state.best[unitKey(ui,si)];
-      const cls = b ? 'done' : (g <= state.unlocked ? 'open' : '');
-      return `<span class="dot ${cls}">${b ? '✓' : (g <= state.unlocked ? '▶' : '🔒')}</span>`;
+      const cls = b ? 'done' : 'open';
+      return `<span class="dot ${cls}">${b ? '✓' : '▶'}</span>`;
     }).join('');
     return `<button class="ucard ${locked?'locked':''} ${done===6?'done':''}" data-unit="${ui}" ${locked?'disabled':''}>
       <div class="uicon">${u.icon}</div>
@@ -405,7 +405,7 @@ function renderUnit(ui){
   $('unitTitle').textContent = `${u.tag} · ${u.title} ${u.icon}`;
   $('stationList').innerHTML = STATIONS.map((st, si)=>{
     const g = ui*6 + si;
-    const locked = g > state.unlocked;
+    const locked = false;
     const b = state.best[unitKey(ui,si)];
     const total = u.stations[si].items.length;
     const bestTxt = b ? `最佳 ${b.correct}/${b.total} ⭐` : (locked ? '🔒 先完成上一站' : '✨ 等待挑战');
@@ -599,13 +599,13 @@ function finishStation(){
   const earned = state.stars - cur.starsBefore;
   const perfect = correct === total;
   const nextG = g + 1;
-  const hasNext = nextG <= TOTAL_STATIONS-1;
   const isUnitEnd = (s === 5);
   const isAllEnd = (g === TOTAL_STATIONS-1);
+  const hasNextInUnit = !isUnitEnd && g < TOTAL_STATIONS-1; // 同一单元内下一站：自动跳转
+  const hasNextUnit = isUnitEnd && !isAllEnd;               // 下一单元：按钮手动选，不自动跳
   let nextLabel = '';
-  if(hasNext){
-    const nu = Math.floor(nextG/6), ns = nextG%6;
-    nextLabel = `第${nu+1}站 · ${STATIONS[ns].name}`;
+  if(hasNextInUnit){
+    nextLabel = `第${u+1}单元 · 第${s+2}站 ${STATIONS[s+1].name}`;
   }
   const title = isAllEnd ? '🎉 全部单元通关！' : (isUnitEnd ? `第${u+1}单元 · 通关成功！` : '本站通关！');
   const emoji = perfect ? '🏆' : (isUnitEnd ? '🎊' : '🎉');
@@ -621,15 +621,15 @@ function finishStation(){
       <div class="rstat"><b>${state.stars}</b><span>星星总数</span></div>
     </div>
     <div class="resultactions">
-      ${hasNext ? `<button class="btn primary" id="btnNext">马上进入下一站 →</button>` : `<button class="btn green" id="btnHome">回到单元地图</button>`}
+      ${hasNextInUnit ? `<button class="btn primary" id="btnNext">马上进入下一站 →</button>` : (hasNextUnit ? `<button class="btn primary" id="btnNextUnit">去下一单元 →</button>` : `<button class="btn green" id="btnHome">回到单元地图</button>`)}
       <button class="btn ghost" id="btnRetry">再练一次</button>
       <button class="btn ghost" id="btnMap">回地图</button>
     </div>
-    ${hasNext ? `<div class="autohint"><span id="autoText">⏩ 3 秒后自动进入${nextLabel}</span><span class="bar"><i id="autoBar" style="width:100%;transition:width 3000ms linear"></i></span></div>` : ''}`;
+    ${hasNextInUnit ? `<div class="autohint"><span id="autoText">⏩ 3 秒后自动进入${nextLabel}</span><span class="bar"><i id="autoBar" style="width:100%;transition:width 3000ms linear"></i></span></div>` : ''}`;
   showScreen('screen-result');
   if(perfect || isUnitEnd || isAllEnd) confetti();
 
-  if(hasNext){
+  if(hasNextInUnit){
     const AUTO_MS = 3000;
     const bar = $('autoBar');
     requestAnimationFrame(()=>{ if(bar) bar.style.width='0%'; });
@@ -646,6 +646,7 @@ function finishStation(){
   }
 
   if($('btnNext')) $('btnNext').onclick = ()=>{ sfx('click'); cancelAuto(); startStation(nextG); };
+  if($('btnNextUnit')) $('btnNextUnit').onclick = ()=>{ sfx('click'); cancelAuto(); startStation(nextG); };
   $('btnRetry').onclick = ()=>{ sfx('click'); cancelAuto(); startStation(g); };
   $('btnMap').onclick = ()=>{ sfx('click'); cancelAuto(); renderHome(); showScreen('screen-home'); };
   if($('btnHome')) $('btnHome').onclick = ()=>{ sfx('click'); cancelAuto(); renderHome(); showScreen('screen-home'); };
