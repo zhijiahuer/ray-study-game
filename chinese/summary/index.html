@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>统编版语文三年级上册 · 知识点汇总</title>
+<style>
+  :root{
+    --ink:#2c3e50; --muted:#7b8ea3; --line:#e6eef6;
+    --red:#e06b6b; --orange:#f39c4a; --green:#3fb782; --blue:#3f9cff; --purple:#8c6bd8; --teal:#22b3a5;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; color:var(--ink); background:linear-gradient(160deg,#e8f6ff,#fef9e7); line-height:1.65;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:960px; margin:0 auto; padding:0 16px 70px;}
+  header.hero{margin:18px 0 14px; border-radius:24px; padding:26px 26px 22px; color:#fff; position:relative; overflow:hidden;
+    background:linear-gradient(135deg,#f7a76c,#f4cb6b); box-shadow:0 10px 28px rgba(180,130,60,.22);}
+  header.hero .deco{position:absolute; right:18px; top:10px; font-size:64px; opacity:.85;}
+  header.hero h1{margin:0 0 6px; font-size:26px; letter-spacing:.5px;}
+  header.hero p{margin:0; font-size:14px; opacity:.96;}
+  header.hero .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+  header.hero .meta span{background:rgba(255,255,255,.14); border-radius:999px; padding:4px 12px; font-size:12px; font-weight:600;}
+  nav.toc{position:sticky; top:0; z-index:10; margin:0 -16px 18px; padding:10px 16px; background:rgba(255,250,240,.94);
+    backdrop-filter:blur(8px); display:flex; gap:8px; overflow-x:auto; -webkit-overflow-scrolling:touch; border-bottom:1px solid rgba(220,200,170,.35);}
+  nav.toc a{flex:none; text-decoration:none; color:#7a5a2c; font-size:13px; font-weight:700; background:#fff; border-radius:999px; padding:7px 13px; box-shadow:0 2px 8px rgba(160,120,60,.12);}
+  section.unit{background:#fff; border-radius:22px; padding:22px 22px 18px; margin-bottom:18px; box-shadow:0 8px 24px rgba(150,120,70,.1); border-top:6px solid var(--c,#f3a14a); scroll-margin-top:64px;}
+  .unit-head{display:flex; align-items:center; gap:12px; margin-bottom:4px; flex-wrap:wrap;}
+  .unit-tag{font-size:12px; font-weight:800; color:#fff; background:var(--c,#f3a14a); border-radius:999px; padding:3px 12px;}
+  .unit-head h2{margin:0; font-size:21px; color:#3a2c1c;}
+  .unit-aim{color:var(--muted); font-size:13px; margin:4px 0 10px;}
+  h3.block{font-size:14px; margin:14px 0 8px; color:#4a3a22; display:flex; align-items:center; gap:6px;}
+  h3.block::before{content:""; width:4px; height:15px; border-radius:2px; background:var(--c,#f3a14a);}
+  .chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{background:#fbf7ef; border:1px solid #efe5d2; border-radius:10px; padding:4px 10px; font-size:13px;}
+  .chip b{color:#8a5a1c; font-weight:800;}
+  .chip i{font-style:normal; color:#8a8578; margin-left:4px;}
+  .sent{font-size:14px; margin:5px 0; padding-left:14px; border-left:3px solid #f1e3c9;}
+  .sent b{color:#7a4b12;}
+  .sent span{color:#8a8578; margin-left:6px;}
+  .warn{background:#fff8ee; border:1px solid #ffe2ba; border-radius:14px; padding:11px 14px; font-size:13.5px; margin-top:10px;}
+  .warn b{color:#d07818;}
+  .warn ul{margin:4px 0 0; padding-left:18px;} .warn li{margin:3px 0;}
+  .note{background:#f6fbf8; border:1px solid #cdeeda; border-radius:14px; padding:10px 14px; font-size:13px; margin-top:10px; color:#3d6b55;}
+  .poem{background:#fffdf6; border:1px dashed #dfd0ae; border-radius:14px; padding:12px 15px; margin:8px 0; font-size:14.5px;}
+  .poem b{display:block; color:#7a4b12; margin-bottom:2px;}
+  .poem span{color:#857c6c; font-size:12.5px; display:block; margin-top:4px;}
+  table.grammar{width:100%; border-collapse:collapse; font-size:13.5px; background:#fff; border-radius:14px; overflow:hidden;}
+  table.grammar th, table.grammar td{padding:9px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top;}
+  table.grammar th{background:#fbf7ef; color:#5a4525; font-size:13px; white-space:nowrap;}
+  table.grammar tr:last-child td{border-bottom:none;}
+  .tablewrap{overflow-x:auto;}
+  .check{list-style:none; padding:0; margin:8px 0 0; font-size:14px;}
+  .check li{padding:7px 0 7px 30px; position:relative; border-bottom:1px dashed #efe7d8;}
+  .check li:last-child{border-bottom:none;}
+  .check li::before{content:"✓"; position:absolute; left:0; top:6px; width:20px; height:20px; border-radius:50%; background:#e6f7ee; color:#22a866; font-size:12px; font-weight:800; text-align:center; line-height:20px;}
+  footer{text-align:center; font-size:12px; color:var(--muted); margin-top:26px; line-height:1.8;}
+  @media (max-width:600px){
+    header.hero h1{font-size:21px;} .unit-head h2{font-size:18px;}
+    section.unit{padding:18px 16px 14px; border-radius:18px;} .chip{font-size:12.5px;}
+  }
+  @media print{ body{background:#fff;} nav.toc{display:none;} header.hero{box-shadow:none;} section.unit{box-shadow:none; break-inside:avoid; page-break-inside:avoid;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="deco">📖</div>
+  <h1>统编版（人教版）语文 · 三年级上册 知识点汇总</h1>
+  <p>2025 秋新版教材｜8 个单元 · 26 篇课文 · 8 个语文园地</p>
+  <div class="meta">
+    <span>🏫 8 个单元</span>
+    <span>📜 9 首古诗 + 文言文《司马光》</span>
+    <span>✍️ 8 次习作</span>
+    <span>🖨 可打印</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#u1">一 校园生活</a>
+  <a href="#u2">二 金秋时节</a>
+  <a href="#u3">三 童话世界</a>
+  <a href="#u4">四 奇妙童话</a>
+  <a href="#u5">五 留心观察</a>
+  <a href="#u6">六 祖国山河</a>
+  <a href="#u7">七 大自然的奥秘</a>
+  <a href="#u8">八 榜样与品质</a>
+  <a href="#recite">必背篇目</a>
+  <a href="#miji">日积月累</a>
+  <a href="#review">复习清单</a>
+</nav>
+
+<!-- 第一单元 -->
+<section class="unit" id="u1" style="--c:#e06b6b">
+  <div class="unit-head"><span class="unit-tag">第一单元</span><h2>校园生活 🏫</h2></div>
+  <div class="unit-aim">语文要素：关注有新鲜感的词句；体会拟人、想象和童真童趣。</div>
+  <h3 class="block">课文</h3>
+  <div class="sent"><b>1《大青树下的小学》</b><span>吴然｜写边疆多民族小学：上学路上→来到学校→课堂读书→下课玩耍；用景物安静衬托读书专心</span></div>
+  <div class="sent"><b>2《花的学校》</b><span>泰戈尔（印度）｜散文诗，全篇拟人，把花当作孩子写，充满童真</span></div>
+  <div class="sent"><b>3*《不懂就要问》</b><span>孙中山小时候敢于提问；“学问学问，不懂就要问”</span></div>
+  <h3 class="block">重点字词</h3>
+  <div class="chips">
+    <span class="chip"><b>坪坝</b><i>píng bà</i></span>
+    <span class="chip"><b>鲜艳</b><i>艳丽</i></span>
+    <span class="chip"><b>服装</b><i>打扮</i></span>
+    <span class="chip"><b>飘扬</b><i>用“飘”</i></span>
+    <span class="chip"><b>粗壮</b><i>用“壮”</i></span>
+    <span class="chip"><b>荒野</b><i>荒草</i></span>
+    <span class="chip"><b>朗读</b><i>背书</i></span>
+  </div>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>“好客”读 hào kè（hào 表示喜欢），“好”是多音字。</li>
+      <li>“飘扬”不能写成“漂扬”；“绚丽多彩”别写成“绚丽多采”。</li>
+      <li>“树枝”“寂静”“打扮”书写要准确。</li>
+    </ul>
+  </div>
+  <div class="note">✍️ 习作《猜猜他是谁》：不出现名字，抓住<b>外貌特点 + 一件典型的事</b>来写，让读者猜出人物。｜🗣 口语交际：我的暑假生活。</div>
+  <div class="note">📜 日积月累：《所见》（清）袁枚——牧童骑黄牛，歌声振林樾。意欲捕鸣蝉，忽然闭口立。</div>
+</section>
+
+<!-- 第二单元 -->
+<section class="unit" id="u2" style="--c:#f39c4a">
+  <div class="unit-head"><span class="unit-tag">第二单元</span><h2>金秋时节 🍁</h2></div>
+  <div class="unit-aim">语文要素：用多种方法理解词语；体会比喻、拟人，围绕中心句把一段话写清楚。</div>
+  <h3 class="block">课文</h3>
+  <div class="sent"><b>4《古诗三首》</b><span>《望洞庭》刘禹锡、《山行》杜牧、《夜书所见》叶绍翁</span></div>
+  <div class="sent"><b>5《铺满金色巴掌的水泥道》</b><span>张秋生｜“金色巴掌”指法国梧桐树的落叶；把水泥道比作彩色地毯</span></div>
+  <div class="sent"><b>6《秋天的雨》</b><span>把秋雨比作钥匙；从颜色、气味、动植物过冬三方面写；第 2 自然段围绕“五彩缤纷的颜料”</span></div>
+  <div class="sent"><b>7*《听听，秋的声音》</b><span>现代小诗，从落叶、蟋蟀、大雁、秋风等声音感受秋天</span></div>
+  <h3 class="block">重点字词</h3>
+  <div class="chips">
+    <span class="chip"><b>水洼</b><i>wā</i></span>
+    <span class="chip"><b>凌乱</b><i>杂乱</i></span>
+    <span class="chip"><b>邮票</b><i>用“邮”</i></span>
+    <span class="chip"><b>扇</b><i>shàn / shān</i></span>
+    <span class="chip"><b>钥匙</b><i>yào shi</i></span>
+    <span class="chip"><b>凉爽</b><i>↔ 闷热</i></span>
+    <span class="chip"><b>频频点头</b><i>频频：屡次</i></span>
+  </div>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>《秋天的雨》第 2 自然段要求背诵（黄色→银杏，红色→枫树，金黄色→田野，橙红色→果树，菊花仙子）。</li>
+      <li>《望洞庭》：“白银盘里一青螺”把湖面比作白银盘，把君山比作青螺。</li>
+      <li>“邮票”的“邮”不是“油”；“丰收”不是“风收”。</li>
+    </ul>
+  </div>
+  <div class="note">✍️ 习作《写日记》：<b>第一行写日期、星期、天气</b>，第二行起写正文；写印象最深的事和心情。｜口语交际：名字里的故事。</div>
+  <div class="note">📜 日积月累：秋高气爽、天高云淡、秋风习习、一叶知秋、金桂飘香、层林尽染、五谷丰登、果实累累、春华秋实。</div>
+</section>
+
+<!-- 第三单元 -->
+<section class="unit" id="u3" style="--c:#8c6bd8">
+  <div class="unit-head"><span class="unit-tag">第三单元</span><h2>童话世界 · 预测阅读 🔮</h2></div>
+  <div class="unit-aim">语文要素：一边读一边预测，顺着故事情节去猜想；预测要有依据，并在阅读中修正。</div>
+  <h3 class="block">课文</h3>
+  <div class="sent"><b>8《总也倒不了的老屋》</b><span>慈琪｜小猫、老母鸡、小蜘蛛依次请求，老屋一次次答应，体现善良、乐于助人</span></div>
+  <div class="sent"><b>9*《犟龟》</b><span>米切尔·恩德｜小乌龟坚持赶路，终于赶上狮王的庆典——认准目标、坚持不懈</span></div>
+  <div class="sent"><b>10*《小狗学叫》</b><span>小狗向公鸡、杜鹃学叫闹出笑话；预测故事结局（多角度预测）</span></div>
+  <h3 class="block">重点字词</h3>
+  <div class="chips">
+    <span class="chip"><b>犟</b><i>jiàng</i></span>
+    <span class="chip"><b>墙壁</b><i>用“壁”</i></span>
+    <span class="chip"><b>蜘蛛</b><i>zhī zhū</i></span>
+    <span class="chip"><b>偶尔</b><i>有时候</i></span>
+    <span class="chip"><b>安心</b><i>↔ 担心</i></span>
+    <span class="chip"><b>倒</b><i>dǎo / dào</i></span>
+    <span class="chip"><b>坚持</b><i>用“坚”</i></span>
+  </div>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>预测的依据：<b>题目、插图、文中线索、生活经验</b>；预测的内容和故事不同，要跟着故事情节修正。</li>
+      <li>“倒（dǎo）下”和“倒（dào）茶”读音不同。</li>
+    </ul>
+  </div>
+  <div class="note">✍️ 习作《续写故事》：顺着开头合理想象，把故事写完整。｜🗣 口语交际：名字里的故事。</div>
+  <div class="note">📜 日积月累：灯不拨不亮，理不辩不明。｜有理走遍天下，无理寸步难行。｜一时强弱在于力，万古胜负在于理。</div>
+</section>
+
+<!-- 第四单元 -->
+<section class="unit" id="u4" style="--c:#3fb782">
+  <div class="unit-head"><span class="unit-tag">第四单元</span><h2>奇妙童话 🪄</h2></div>
+  <div class="unit-aim">语文要素：感受童话的奇妙，体会人物真善美的形象；读懂童话故事中的道理。</div>
+  <h3 class="block">课文</h3>
+  <div class="sent"><b>11《宝葫芦的秘密（节选）》</b><span>张天翼｜王葆幻想宝葫芦“要什么有什么”；幸福要靠劳动，不能不劳而获</span></div>
+  <div class="sent"><b>12《在牛肚子里旅行》</b><span>张之路｜科学童话：牛有四个胃、会反刍；青头用知识帮红头脱险，遇事冷静</span></div>
+  <div class="sent"><b>13*《一块奶酪》</b><span>蚂蚁队长严于律己，把奶酪渣分给小蚂蚁</span></div>
+  <h3 class="block">重点字词</h3>
+  <div class="chips">
+    <span class="chip"><b>秘密</b><i>mì mì</i></span>
+    <span class="chip"><b>奶酪</b><i>酉字旁</i></span>
+    <span class="chip"><b>贮藏</b><i>cáng</i></span>
+    <span class="chip"><b>咽</b><i>yàn 吞咽</i></span>
+    <span class="chip"><b>悲哀</b><i>↔ 快乐</i></span>
+    <span class="chip"><b>争先恐后</b><i>抢着向前</i></span>
+    <span class="chip"><b>细嚼慢咽</b><i>↔ 狼吞虎咽</i></span>
+  </div>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>“贮藏”的“藏”读 cáng；“细嚼慢咽”的“咽”读 yàn。</li>
+      <li>《在牛肚子里旅行》科普点：<b>牛有四个胃，会反刍</b>；红头被牛吞进肚子。</li>
+      <li>“争先恐后”“细嚼慢咽”书写别漏字、别写错。</li>
+    </ul>
+  </div>
+  <div class="note">✍️ 习作《我来编童话》：要有<b>角色、时间、地点、事件</b>，大胆想象、情节完整。｜📚 快乐读书吧：在那奇妙的王国里。</div>
+  <div class="note">📜 日积月累：人心齐，泰山移。｜二人同心，其利断金。｜三个臭皮匠，顶个诸葛亮。｜一个篱笆三个桩，一个好汉三个帮。</div>
+</section>
+
+<!-- 第五单元 -->
+<section class="unit" id="u5" style="--c:#22b3a5">
+  <div class="unit-head"><span class="unit-tag">第五单元</span><h2>留心观察 🐦</h2></div>
+  <div class="unit-aim">语文要素：体会作者是怎样留心观察周围事物的；调动多种感官，细致、连续地观察。</div>
+  <h3 class="block">课文</h3>
+  <div class="sent"><b>14《搭船的鸟》</b><span>郭风｜写翠鸟：先外形（羽毛、长嘴、翅膀），再捕鱼动作（冲、飞、衔、吞）</span></div>
+  <div class="sent"><b>15《金色的草地》</b><span>普里什文｜草地会变色：早晨傍晚绿色，中午金色——蒲公英花瓣张开、合拢</span></div>
+  <h3 class="block">重点字词</h3>
+  <div class="chips">
+    <span class="chip"><b>翠</b><i>羽部</i></span>
+    <span class="chip"><b>蒲</b><i>艹部</i></span>
+    <span class="chip"><b>玩耍</b><i>用“耍”</i></span>
+    <span class="chip"><b>观察</b><i>用“察”</i></span>
+    <span class="chip"><b>合拢</b><i>↔ 张开</i></span>
+    <span class="chip"><b>假</b><i>jià / jiǎ</i></span>
+    <span class="chip"><b>一本正经</b><i>庄重严肃</i></span>
+  </div>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>“放假、假日”读 jià；“真假、假如”读 jiǎ。</li>
+      <li>观察要调动多种感官：看、听、闻、摸；写出颜色、形状、动作和<b>变化</b>。</li>
+    </ul>
+  </div>
+  <div class="note">✍️ 习作《我们眼中的缤纷世界》：写一处景物或一种动植物，写出观察到的变化。｜📖 例文《我家的小狗》《我爱故乡的杨梅》（杨梅从外形、颜色、味道写）。</div>
+</section>
+
+<!-- 第六单元 -->
+<section class="unit" id="u6" style="--c:#3f9cff">
+  <div class="unit-head"><span class="unit-tag">第六单元</span><h2>祖国山河 🏞️</h2></div>
+  <div class="unit-aim">语文要素：借助关键语句理解一段话的意思；体会围绕中心句把景物写具体。</div>
+  <h3 class="block">课文</h3>
+  <div class="sent"><b>16《富饶的西沙群岛》</b><span>总分总：海水（五光十色）→ 海底（珊瑚、海参、大龙虾、鱼）→ 海岛；物产丰富、风景优美</span></div>
+  <div class="sent"><b>17《海滨小城》</b><span>顺序：海上 → 海边 → 庭院 → 街道 → 公园；写出小城美丽、整洁</span></div>
+  <div class="sent"><b>18《美丽的小兴安岭》</b><span>按春、夏、秋、冬四季写；结尾“美丽的大花园……巨大的宝库”</span></div>
+  <div class="sent"><b>19*《香港，璀璨的明珠》</b><span>从万国市场、美食天堂、旅游胜地三方面介绍香港</span></div>
+  <h3 class="block">重点字词</h3>
+  <div class="chips">
+    <span class="chip"><b>富饶</b><i>ráo 富足</i></span>
+    <span class="chip"><b>瑰丽</b><i>guī</i></span>
+    <span class="chip"><b>威武</b><i>用“武”</i></span>
+    <span class="chip"><b>懒洋洋</b><i>ABB</i></span>
+    <span class="chip"><b>五光十色</b><i>颜色鲜艳</i></span>
+    <span class="chip"><b>数不清</b><i>shǔ</i></span>
+    <span class="chip"><b>璀璨</b><i>光彩鲜明</i></span>
+  </div>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>“数不清”的“数”读 shǔ（一个一个地数）；“数学”读 shù。</li>
+      <li>三篇写景课文顺序不同：时间顺序（小兴安岭四季）/ 空间顺序（西沙群岛、海滨小城）。</li>
+    </ul>
+  </div>
+  <div class="note">✍️ 习作《这儿真美》：选一处美景，按一定顺序（方位、四季、远近）写，围绕中心句写出颜色、样子，会用比喻、拟人。｜📖 标点：顿号、逗号、句号的用法。</div>
+  <div class="note">📜 日积月累：《早发白帝城》（唐）李白——朝辞白帝彩云间，千里江陵一日还。两岸猿声啼不住，轻舟已过万重山。</div>
+</section>
+
+<!-- 第七单元 -->
+<section class="unit" id="u7" style="--c:#f39c4a">
+  <div class="unit-head"><span class="unit-tag">第七单元</span><h2>大自然的奥秘 🎵</h2></div>
+  <div class="unit-aim">语文要素：感受课文生动的语言，积累喜欢的语句；体会围绕中心句写一段话。</div>
+  <h3 class="block">课文</h3>
+  <div class="sent"><b>20《古诗三首》</b><span>《鹿柴》王维、《望天门山》李白、《饮湖上初晴后雨》苏轼</span></div>
+  <div class="sent"><b>21《大自然的声音》</b><span>中心句：大自然有许多美妙的声音；风是音乐家、水是音乐家、动物是歌手</span></div>
+  <div class="sent"><b>22《读不完的大书》</b><span>大自然像一本读不完的大书，花草树木、鸟兽虫鱼都有无穷奥秘</span></div>
+  <h3 class="block">重点字词</h3>
+  <div class="chips">
+    <span class="chip"><b>鹿柴</b><i>zhài</i></span>
+    <span class="chip"><b>演奏</b><i>用“奏”</i></span>
+    <span class="chip"><b>雄伟</b><i>雄壮</i></span>
+    <span class="chip"><b>呢喃细语</b><i>nán 小声说</i></span>
+    <span class="chip"><b>温柔</b><i>↔ 粗暴</i></span>
+    <span class="chip"><b>乐</b><i>yuè / lè</i></span>
+  </div>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>《鹿柴》的“柴”读 <b>zhài</b>（同“寨”），不读 chái。</li>
+      <li>“音乐”的“乐”读 yuè；“快乐”读 lè。</li>
+      <li>《大自然的声音》2、3 自然段要求背诵；大量拟人、比喻。</li>
+    </ul>
+  </div>
+  <div class="note">✍️ 习作《我有一个想法》：先写现象和问题，再写影响，最后写改进建议。｜🗣 口语交际：身边的“小事”。</div>
+  <div class="note">📜 日积月累：《采莲曲》（唐）王昌龄——荷叶罗裙一色裁，芙蓉向脸两边开。乱入池中看不见，闻歌始觉有人来。</div>
+</section>
+
+<!-- 第八单元 -->
+<section class="unit" id="u8" style="--c:#8c6bd8">
+  <div class="unit-head"><span class="unit-tag">第八单元</span><h2>榜样与品质 🌟</h2></div>
+  <div class="unit-aim">语文要素：学习带着问题默读，理解课文内容；体会人物美好品质。</div>
+  <h3 class="block">课文</h3>
+  <div class="sent"><b>23《司马光》</b><span>文言文，出自《宋史》｜群儿戏于庭，一儿登瓮，足跌没水中。众皆弃去，光持石击瓮破之，水迸，儿得活。——沉着冷静、机智勇敢</span></div>
+  <div class="sent"><b>24《一定要争气》</b><span>童第周｜发奋苦读、刻苦钻研，为祖国争光</span></div>
+  <div class="sent"><b>25《手术台就是阵地》</b><span>白求恩｜在战火中坚守手术台抢救伤员——极端负责、舍生忘死</span></div>
+  <div class="sent"><b>26*《一个粗瓷大碗》</b><span>赵一曼｜把高粱米饭让给战士，自己吃野菜粥——关爱战友、同甘共苦</span></div>
+  <h3 class="block">重点字词（文言）</h3>
+  <div class="chips">
+    <span class="chip"><b>庭</b><i>庭院</i></span>
+    <span class="chip"><b>瓮</b><i>wèng 水缸</i></span>
+    <span class="chip"><b>皆</b><i>全、都</i></span>
+    <span class="chip"><b>弃去</b><i>丢下离开</i></span>
+    <span class="chip"><b>迸</b><i>涌出</i></span>
+    <span class="chip"><b>没</b><i>mò 沉没</i></span>
+    <span class="chip"><b>镇定</b><i>冷静</i></span>
+    <span class="chip"><b>恳求</b><i>请求</i></span>
+  </div>
+  <div class="warn"><b>⚠ 易错点</b>
+    <ul>
+      <li>文言文要会<b>逐字解释</b>：庭（庭院）、瓮（水缸）、皆（全、都）、弃去（丢下离开）、迸（涌出）。</li>
+      <li>“足跌没水中”的“没”读 mò；“众皆弃去”的“皆”读 jiē。</li>
+    </ul>
+  </div>
+  <div class="note">✍️ 习作《那次经历真难忘》：按事情发展顺序写清起因、经过、结果，重点写出当时的心情。｜🗣 口语交际：请教。</div>
+  <div class="note">📜 日积月累：不迁怒，不贰过。——《论语》｜爱人若爱其身。——《墨子》｜仁者爱人，有礼者敬人。——《孟子》｜与人善言，暖于布帛；伤人以言，深于矛戟。——《荀子》</div>
+</section>
+
+<!-- 必背篇目 -->
+<section class="unit" id="recite" style="--c:#f4cb6b">
+  <div class="unit-head"><span class="unit-tag">必背</span><h2>全册必背古诗文</h2></div>
+  <div class="poem"><b>《所见》 [清] 袁枚</b>牧童骑黄牛，歌声振林樾。意欲捕鸣蝉，忽然闭口立。<span>一个“忽然闭口立”写出牧童准备捕蝉时的专注。</span></div>
+  <div class="poem"><b>《望洞庭》 [唐] 刘禹锡</b>湖光秋月两相和，潭面无风镜未磨。遥望洞庭山水翠，白银盘里一青螺。<span>把湖面比作白银盘，把君山比作青螺。</span></div>
+  <div class="poem"><b>《山行》 [唐] 杜牧</b>远上寒山石径斜，白云生处有人家。停车坐爱枫林晚，霜叶红于二月花。<span>“坐”是“因为”；写深秋枫叶比二月花还红。</span></div>
+  <div class="poem"><b>《夜书所见》 [宋] 叶绍翁</b>萧萧梧叶送寒声，江上秋风动客情。知有儿童挑促织，夜深篱落一灯明。<span>“促织”指蟋蟀；借景抒情，写思乡之情。</span></div>
+  <div class="poem"><b>《鹿柴》 [唐] 王维</b>空山不见人，但闻人语响。返景入深林，复照青苔上。<span>“柴”读 zhài；以人语声反衬山林的寂静。</span></div>
+  <div class="poem"><b>《望天门山》 [唐] 李白</b>天门中断楚江开，碧水东流至此回。两岸青山相对出，孤帆一片日边来。<span>写长江冲开天门山、孤帆顺流而下的壮美画面。</span></div>
+  <div class="poem"><b>《饮湖上初晴后雨》 [宋] 苏轼</b>水光潋滟晴方好，山色空蒙雨亦奇。欲把西湖比西子，淡妆浓抹总相宜。<span>把西湖比作西施（西子）。</span></div>
+  <div class="poem"><b>《早发白帝城》 [唐] 李白</b>朝辞白帝彩云间，千里江陵一日还。两岸猿声啼不住，轻舟已过万重山。</div>
+  <div class="poem"><b>《采莲曲》 [唐] 王昌龄</b>荷叶罗裙一色裁，芙蓉向脸两边开。乱入池中看不见，闻歌始觉有人来。</div>
+  <div class="poem"><b>《司马光》 文言文</b>群儿戏于庭，一儿登瓮，足跌没水中。众皆弃去，光持石击瓮破之，水迸，儿得活。<span>要求熟读成诵，会解释重点字词。</span></div>
+</section>
+
+<!-- 日积月累 -->
+<section class="unit" id="miji" style="--c:#3fb782">
+  <div class="unit-head"><span class="unit-tag">日积月累</span><h2>八个语文园地 · 日积月累速查</h2></div>
+  <div class="tablewrap">
+    <table class="grammar">
+      <tr><th>园地</th><th>内容</th></tr>
+      <tr><td><b>一</b></td><td>《所见》（清）袁枚：牧童骑黄牛，歌声振林樾。意欲捕鸣蝉，忽然闭口立。</td></tr>
+      <tr><td><b>二</b></td><td>秋高气爽　天高云淡　秋风习习　一叶知秋　金桂飘香　层林尽染　五谷丰登　果实累累　春华秋实</td></tr>
+      <tr><td><b>三</b></td><td>灯不拨不亮，理不辩不明。｜有理走遍天下，无理寸步难行。｜一时强弱在于力，万古胜负在于理。</td></tr>
+      <tr><td><b>四</b></td><td>人心齐，泰山移。｜二人同心，其利断金。｜三个臭皮匠，顶个诸葛亮。｜一个篱笆三个桩，一个好汉三个帮。</td></tr>
+      <tr><td><b>五</b></td><td>（习作单元，无日积月累）</td></tr>
+      <tr><td><b>六</b></td><td>《早发白帝城》（唐）李白：朝辞白帝彩云间，千里江陵一日还。两岸猿声啼不住，轻舟已过万重山。</td></tr>
+      <tr><td><b>七</b></td><td>《采莲曲》（唐）王昌龄：荷叶罗裙一色裁，芙蓉向脸两边开。乱入池中看不见，闻歌始觉有人来。</td></tr>
+      <tr><td><b>八</b></td><td>不迁怒，不贰过。——《论语》｜爱人若爱其身。——《墨子》｜仁者爱人，有礼者敬人。——《孟子》｜与人善言，暖于布帛；伤人以言，深于矛戟。——《荀子》</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 复习清单 -->
+<section class="unit" id="review" style="--c:#3f9cff">
+  <div class="unit-head"><span class="unit-tag">自查</span><h2>期末复习自查清单</h2></div>
+  <ul class="check">
+    <li>识字表、写字表的生字会认、会写；重点攻克形近字、同音字（如“飘/漂、壮/状、佩/配”）。</li>
+    <li>多音字会据义定音：好（hǎo/hào）、倒（dǎo/dào）、扇（shàn/shān）、假（jià/jiǎ）、乐（yuè/lè）、数（shǔ/shù）、没（mò/méi）、藏（cáng/zàng）、咽（yàn/yān）。</li>
+    <li>9 首古诗 + 文言文《司马光》会背、会默写，不写错别字；理解重点词句意思。</li>
+    <li>八个“日积月累”会背会写：古诗、秋天四字词、谚语、名言。</li>
+    <li>会用“预测”策略阅读童话：根据题目、插图、线索、生活经验预测并修正。</li>
+    <li>会品味好词好句：拟人句、比喻句、排比句的辨认与仿写。</li>
+    <li>知道常见课文内容与人物品质（老屋善良、青头冷静、翠鸟敏捷、司马光机智、白求恩负责、赵一曼关爱战友……）。</li>
+    <li>会找中心句、理清写景顺序（四季/方位/总分总）、理解文言字词（庭、瓮、皆、弃去、迸）。</li>
+    <li>会写 8 类习作：写人（猜猜他是谁）、日记、续写故事、编童话、观察作文、写景、想法建议、记事（起因经过结果+心情）。</li>
+    <li>掌握修改符号；标点（顿号、逗号、句号、引号）使用规范。</li>
+  </ul>
+</section>
+
+<footer>
+  统编版（人教版）语文三年级上册 · 知识点汇总 ｜ 依据 2025 秋新版教材目录与单元要点整理<br>
+  用于家庭复习与预习，具体以孩子手中课本为准。
+</footer>
+
+</div>
+</body>
+</html>
