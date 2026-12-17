@@ -213,10 +213,10 @@
       <div class="deco">🏝️</div>
       <div class="kicker">🎈 大睿来闯关！</div>
       <h1>单元测试大冒险</h1>
-      <p>6 个单元，每单元 6 站：词汇 → 字母 → 语法 → 交际 → 听力 → 综合挑战。每个单元、每一站都可以自由选择，想练哪站点哪站！</p>
+      <p>6 个单元可以自由选择；进入单元后按 6 站顺序闯关：词汇 → 字母 → 语法 → 交际 → 听力 → 综合挑战，上一站完成才解锁下一站！</p>
     </div>
     <div class="ulist" id="unitList"></div>
-    <div class="footer-tip">每站答对一题得 ⭐；6 个单元、每一站都可以自由选择，不用按顺序来。<br>进度和星星会自动保存，随时回来继续。</div>
+    <div class="footer-tip">每站答对一题得 ⭐；6 个单元随便选，单元内的 6 站要按顺序闯过关。<br>进度和星星会自动保存，随时回来继续。</div>
   </section>
 
   <!-- 单元页：选小站 -->
@@ -378,10 +378,10 @@ function renderHome(){
     const locked = false;
     const done = unitDoneCount(ui);
     const dots = STATIONS.map((st, si)=>{
-      const g = ui*6 + si;
       const b = state.best[unitKey(ui,si)];
-      const cls = b ? 'done' : 'open';
-      return `<span class="dot ${cls}">${b ? '✓' : '▶'}</span>`;
+      const open = si === 0 || !!state.best[unitKey(ui,si-1)];
+      const cls = b ? 'done' : (open ? 'open' : '');
+      return `<span class="dot ${cls}">${b ? '✓' : (open ? '▶' : '🔒')}</span>`;
     }).join('');
     return `<button class="ucard ${locked?'locked':''} ${done===6?'done':''}" data-unit="${ui}" ${locked?'disabled':''}>
       <div class="uicon">${u.icon}</div>
@@ -405,7 +405,7 @@ function renderUnit(ui){
   $('unitTitle').textContent = `${u.tag} · ${u.title} ${u.icon}`;
   $('stationList').innerHTML = STATIONS.map((st, si)=>{
     const g = ui*6 + si;
-    const locked = false;
+    const locked = si > 0 && !state.best[unitKey(ui, si-1)];
     const b = state.best[unitKey(ui,si)];
     const total = u.stations[si].items.length;
     const bestTxt = b ? `最佳 ${b.correct}/${b.total} ⭐` : (locked ? '🔒 先完成上一站' : '✨ 等待挑战');
