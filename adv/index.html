@@ -195,6 +195,15 @@
     .opt{font-size:15.5px; padding:12px 12px;}
     .uiname{font-size:15px;}
   }
+
+  /* ==== 错题重做 ==== */
+  .skiprow{text-align:center; margin-top:14px;}
+  .skipbtn{font-size:13px; font-weight:700; color:#8a9ab0; background:transparent; border:1.5px dashed #c3d2e0; border-radius:999px; padding:7px 16px; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .skipbtn:active{transform:scale(.97);}
+  .redocard{text-align:center; padding:34px 16px 6px;}
+  .redoemoji{font-size:56px; line-height:1;}
+  .redoh{font-size:22px; font-weight:900; color:#2f4a63; margin:12px 0 8px;}
+  .redosub{font-size:14px; color:#8a9ab0; margin-bottom:20px; line-height:1.7;}
 </style>
 </head>
 <body>
@@ -349,10 +358,11 @@ function showScreen(id){
   $(id).classList.add('active');
   window.scrollTo({top:0, behavior:'smooth'});
 }
-let autoTimer=null, autoTick=null;
+let autoTimer=null, autoTick=null, redoTimer=null;
 function cancelAuto(){
   if(autoTimer){ clearTimeout(autoTimer); autoTimer=null; }
   if(autoTick){ clearInterval(autoTick); autoTick=null; }
+  if(redoTimer){ clearTimeout(redoTimer); redoTimer=null; }
 }
 
 /* ---------- 首页 / 单元页 ---------- */
@@ -434,7 +444,7 @@ function startStation(g){
   if(g > TOTAL_STATIONS-1) g = TOTAL_STATIONS-1;
   const u = Math.floor(g/6), s = g%6;
   const unit = UNITS[u], station = STATIONS[s];
-  cur = { g, u, s, items: unit.stations[s].items, qi: 0, correct: 0, locked: false, starsBefore: state.stars };
+  cur = { g, u, s, items: unit.stations[s].items.slice(), total: unit.stations[s].items.length, qi: 0, correct: 0, locked: false, starsBefore: state.stars, redo: [], round: 0 };
   $('gameTitle').textContent = `第${u+1}单元 · 第${s+1}站 ${station.name}`;
   renderQuestion();
   showScreen('screen-game');
@@ -452,14 +462,60 @@ function feedback(html, ok){
   el.innerHTML = html;
 }
 
+
+/* ---------- 错题重做：做错或跳过的题排到最后再做 ---------- */
+const MAX_REDO_ROUNDS = 3;
+function queueRedo(it){
+  if(cur && cur.round < MAX_REDO_ROUNDS) cur.redo.push(it);
+}
+function skipBtnHtml(){
+  return `<div class="skiprow"><button class="skipbtn" id="skipBtn">先跳过，最后再做 →</button></div>`;
+}
+function wireSkip(){
+  const b = $('skipBtn');
+  if(!b) return;
+  b.onclick = ()=>{
+    if(!cur || cur.locked) return;
+    cur.locked = true;
+    sfx('click');
+    queueRedo(cur.items[cur.qi]);
+    feedback('已跳过，等会儿最后再做这道题 →', false);
+    advance(650);
+  };
+}
 function advance(delay){
   setTimeout(()=>{
     if(!cur) return;
     cur.qi++;
     cur.locked = false;
-    if(cur.qi >= cur.items.length) finishStation();
-    else renderQuestion();
+    if(cur.qi < cur.items.length){ renderQuestion(); return; }
+    // 本站题目做完：还有做错/跳过的题，就排到最后重做
+    if(cur.redo.length && cur.round < MAX_REDO_ROUNDS){
+      cur.round++;
+      cur.items = cur.redo.slice();
+      cur.redo = [];
+      cur.qi = 0;
+      renderRedoIntro();
+      return;
+    }
+    finishStation();
   }, delay);
+}
+function renderRedoIntro(){
+  cancelAuto();
+  const n = cur.items.length;
+  $('progressFill').style.width = '0%';
+  $('qCount').textContent = `重做 0/${n}`;
+  $('qbody').innerHTML = `<div class="redocard">
+      <div class="redoemoji">🔁</div>
+      <div class="redoh">还有 ${n} 道题再做一遍</div>
+      <div class="redosub">刚才做错或跳过的题，已经排到了最后；<br>把它们全部做对，这一站才算真正过关！</div>
+      <button class="btn primary" id="redoStart">开始重做 →</button>
+    </div>
+    <div class="feedback" id="feedback"></div>`;
+  const go = ()=>{ cancelAuto(); if(cur) renderQuestion(); };
+  if($('redoStart')) $('redoStart').onclick = ()=>{ sfx('click'); go(); };
+  redoTimer = setTimeout(go, 2600);
 }
 
 function renderQuestion(){
@@ -468,6 +524,8 @@ function renderQuestion(){
   setProgress(cur.qi+1, cur.items.length);
   const body = $('qbody');
   const num = cur.qi + 1;
+  const qno = cur.round > 0 ? ('🔁 重做 · 第 ' + num + ' 题') : ('第 ' + num + ' 题');
+  if(cur.round > 0) $('qCount').textContent = `重做 ${num}/${cur.items.length}`;
 
   let html = '';
   if(it.passage) html += `<div class="passage">${it.passage}</div>`;
@@ -475,7 +533,7 @@ function renderQuestion(){
   if(it.audio) audioBtn = `<button class="playbtn" id="playBtn">🔊 听录音</button>`;
 
   if(it.type === 'neighbors'){
-    html += `<div class="qtag">第 ${num} 题</div>
+    html += `<div class="qtag">${qno}</div>
       <div class="qtext">写出下面字母的左邻右舍（大小写都可以）</div>
       <div class="nbr">
         <input class="nin" id="nb0" maxlength="2" autocomplete="off" spellcheck="false">
@@ -483,8 +541,9 @@ function renderQuestion(){
         <input class="nin" id="nb1" maxlength="2" autocomplete="off" spellcheck="false">
       </div>
       <div class="actions"><button class="btn green" id="checkBtn">检查 ✓</button></div>
-      <div class="feedback" id="feedback"></div>`;
+      <div class="feedback" id="feedback"></div>${skipBtnHtml()}`;
     body.innerHTML = html;
+    wireSkip();
     const check = ()=>{
       if(cur.locked) return;
       const b = $('nb0').value.trim(), a = $('nb1').value.trim();
@@ -493,8 +552,8 @@ function renderQuestion(){
       const ok = normLetter(b) === normLetter(it.before) && normLetter(a) === normLetter(it.after);
       $('nb0').classList.add(normLetter(b)===normLetter(it.before) ? 'nok' : 'nbad');
       $('nb1').classList.add(normLetter(a)===normLetter(it.after) ? 'nok' : 'nbad');
-      if(ok){ sfx('correct'); cur.correct++; addStars(1); feedback('✓ 答对了！⭐<span class="exp">'+(it.exp||'')+'</span>', true); advance(1000); }
-      else{ sfx('wrong'); feedback(`✗ 正确答案：${it.before} , ${it.after}<span class="exp">${it.exp||''}</span>`, false); advance(1900); }
+      if(ok){ sfx('correct'); if(cur.round === 0) cur.correct++; addStars(1); feedback('✓ 答对了！⭐<span class="exp">'+(it.exp||'')+'</span>', true); advance(1000); }
+      else{ sfx('wrong'); queueRedo(it); feedback(`✗ 正确答案：${it.before} , ${it.after}<span class="exp">${it.exp||''}</span>`, false); advance(1900); }
     };
     $('checkBtn').onclick = check;
     $('nb0').addEventListener('keydown', e=>{ if(e.key==='Enter') $('nb1').focus(); });
@@ -503,7 +562,7 @@ function renderQuestion(){
   }
 
   if(it.type === 'order'){
-    html += `<div class="qtag">第 ${num} 题 · 连词成句</div>
+    html += `<div class="qtag">${qno} · 连词成句</div>
       <div class="qtext">点下面的单词，按顺序组成正确的句子</div>
       <div class="orderzone">
         <div class="answerline" id="answerLine"><span class="placeholder">点单词来造句…</span></div>
@@ -513,8 +572,9 @@ function renderQuestion(){
         <button class="btn ghost" id="clearBtn">清空</button>
         <button class="btn green" id="checkBtn">检查 ✓</button>
       </div>
-      <div class="feedback" id="feedback"></div>`;
+      <div class="feedback" id="feedback"></div>${skipBtnHtml()}`;
     body.innerHTML = html;
+    wireSkip();
     let picked = [];
     const refresh = ()=>{
       const zone = $('answerLine');
@@ -546,19 +606,20 @@ function renderQuestion(){
       cur.locked = true;
       const sent = picked.map(ti=>it.tokens[ti]).join(' ');
       const ok = normSent(sent) === normSent(it.ans);
-      if(ok){ sfx('correct'); cur.correct++; addStars(1); feedback('✓ 拼对啦！⭐<span class="exp">'+(it.exp||'')+'</span>', true); advance(1200); }
-      else{ sfx('wrong'); feedback(`✗ 正确答案：${it.ans}<span class="exp">${it.exp||''}</span>`, false); advance(2100); }
+      if(ok){ sfx('correct'); if(cur.round === 0) cur.correct++; addStars(1); feedback('✓ 拼对啦！⭐<span class="exp">'+(it.exp||'')+'</span>', true); advance(1200); }
+      else{ sfx('wrong'); queueRedo(it); feedback(`✗ 正确答案：${it.ans}<span class="exp">${it.exp||''}</span>`, false); advance(2100); }
     };
     return;
   }
 
   // 选择题（mc）：词汇/不同类/语法/交际/听力/阅读判断
-  html += `<div class="qtag">第 ${num} 题</div>`;
+  html += `<div class="qtag">${qno}</div>`;
   if(audioBtn) html += `<div>${audioBtn}</div>`;
   if(it.q) html += `<div class="qtext">${it.q}</div>`;
   html += `<div class="opts" id="opts">${it.opts.map((o,i)=>`<button class="opt" data-i="${i}"><i>${'ABCD'[i]}.</i>${o}</button>`).join('')}</div>
-    <div class="feedback" id="feedback"></div>`;
+    <div class="feedback" id="feedback"></div>${skipBtnHtml()}`;
   body.innerHTML = html;
+  wireSkip();
 
   if(it.audio){
     $('playBtn').onclick = ()=> playKey(it.audio);
@@ -577,8 +638,8 @@ function renderQuestion(){
         else if(bi === i) b.classList.add('wrong');
         else b.classList.add('dim');
       });
-      if(ok){ sfx('correct'); cur.correct++; addStars(1); feedback(`✓ 答对啦！⭐<span class="exp">${say}${it.exp||''}</span>`, true); advance(1000); }
-      else{ sfx('wrong'); feedback(`✗ 正确答案：${'ABCD'[it.ans]}. ${it.opts[it.ans]}<span class="exp">${say}${it.exp||''}</span>`, false); advance(2000); }
+      if(ok){ sfx('correct'); if(cur.round === 0) cur.correct++; addStars(1); feedback(`✓ 答对啦！⭐<span class="exp">${say}${it.exp||''}</span>`, true); advance(1000); }
+      else{ sfx('wrong'); queueRedo(it); feedback(`✗ 正确答案：${'ABCD'[it.ans]}. ${it.opts[it.ans]}<span class="exp">${say}${it.exp||''}</span>`, false); advance(2000); }
     };
   });
 }
@@ -587,8 +648,9 @@ function renderQuestion(){
 function finishStation(){
   cancelAuto();
   const u = cur.u, s = cur.s, g = cur.g;
-  const total = cur.items.length;
+  const total = cur.total;
   const correct = cur.correct;
+  const redone = cur.round > 0;
   const key = unitKey(u, s);
   const prev = state.best[key];
   if(!prev || correct > prev.correct) state.best[key] = {correct, total};
@@ -609,14 +671,14 @@ function finishStation(){
   }
   const title = isAllEnd ? '🎉 全部单元通关！' : (isUnitEnd ? `第${u+1}单元 · 通关成功！` : '本站通关！');
   const emoji = perfect ? '🏆' : (isUnitEnd ? '🎊' : '🎉');
-  const msg = perfect ? '全对！太厉害了！' : (correct >= total*0.7 ? '真棒，掌握得不错！' : '完成啦，错的题再回看一眼哦～');
+  const msg = perfect ? '全对！太厉害了！' : (redone && !cur.redo.length ? '错题重做全做对，真正掌握啦！' : (correct >= total*0.7 ? '真棒，掌握得不错！' : '完成啦，错的题再回看一眼哦～'));
 
   $('resultCard').innerHTML = `
     <div class="resultemoji">${emoji}</div>
     <div class="resulth">${title}</div>
     <div class="resultsub">${UNITS[u].tag} ${UNITS[u].title} · 第${s+1}站 ${STATIONS[s].name} · ${msg}</div>
     <div class="resultstats">
-      <div class="rstat"><b>${correct}/${total}</b><span>答对题数</span></div>
+      <div class="rstat"><b>${correct}/${total}</b><span>${redone ? '一次答对' : '答对题数'}</span></div>
       <div class="rstat"><b>+${earned}</b><span>本站获得⭐</span></div>
       <div class="rstat"><b>${state.stars}</b><span>星星总数</span></div>
     </div>
