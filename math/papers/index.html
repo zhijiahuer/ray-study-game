@@ -386,7 +386,70 @@ function startPaper(idx){
   showScreen('screen-exam');
 }
 
+
+/* ================= 错题重做 ================= */
+function renderRedoExam(review){
+  current.review = !!review;
+  const p = PAPERS[current.idx];
+  let html = `<div class="paperhead">
+      <div class="ph-top">错题重做 · 第 ${current.round} 轮</div>
+      <h2>${paperHeading(p)}</h2>
+      <div class="ph-meta">把做错或漏做的题再做一遍 —— 全部做对才算真正掌握！</div>
+      <div class="ph-line"><span>姓名：<b>大睿</b></span><span>本轮题数：<b>${flatItems.length}</b></span><span>本轮得分：<i></i></span></div>
+    </div>`;
+  html += `<div class="part"><div class="parthead">错题重做（共 ${flatItems.length} 题）<span class="pscore">（每题5分，共${flatItems.length*5}分）</span></div>`;
+  flatItems.forEach((f, i)=>{ html += renderItem(f.part, f.item, i, i+1); });
+  html += '</div>';
+  $('paperBox').innerHTML = html;
+  if(review){
+    $('paperBox').classList.add('review');
+    $('btnSubmit').style.display = 'none';
+    applyReview();
+    $('examProgress').textContent = `本轮答对 ${current.result.correct}/${current.result.total}`;
+  }else{
+    $('paperBox').classList.remove('review');
+    updateProgress();
+  }
+}
+
+function beginRedo(wrongList, round){
+  if(!wrongList || !wrongList.length) return;
+  const idx = current.idx;
+  flatItems = wrongList.map(d=>({ part:d.part, item:d.item }));
+  current = { mode:'redo', idx, round: round || 1, answers: new Array(flatItems.length).fill(null), submitted:false, review:false, result:null };
+  $('examTitle').textContent = `✏️ 错题重做 · 第 ${current.round} 轮 · ${paperHeading(PAPERS[idx])}`;
+  renderExam(false);
+  $('btnSubmit').style.display = '';
+  showScreen('screen-exam');
+  try{ window.scrollTo({top:0}); }catch(e){}
+}
+
+function showRedoResult(res){
+  const wrong = res.total - res.correct;
+  const allRight = wrong === 0;
+  $('resultCard').innerHTML = `
+    <div class="resultemoji">${allRight ? '🌟' : '💪'}</div>
+    <div class="resulth">错题重做 · 第 ${current.round} 轮</div>
+    <div class="resultmsg">${allRight ? '太棒了！错题全部做对，真正掌握啦！' : `还有 ${wrong} 题没做对，再来一轮吧！`}</div>
+    <div class="resultstats">
+      <div class="rstat"><b>${res.correct}/${res.total}</b><span>本轮答对</span></div>
+      <div class="rstat"><b>${wrong}</b><span>还没做对</span></div>
+      <div class="rstat"><b>${allRight ? '已掌握' : '继续加油'}</b><span>错题重做</span></div>
+    </div>
+    <div class="resultactions">
+      ${allRight ? '' : `<button class="btn primary" id="btnRedoNext">再重做错的题 →</button>`}
+      <button class="btn ${allRight ? 'primary' : 'green'}" id="btnRedoReview">查看本轮解析</button>
+      <button class="btn ghost" id="btnRedoHome">返回列表</button>
+    </div>`;
+  showScreen('screen-result');
+  if(allRight) confetti();
+  if($('btnRedoNext')) $('btnRedoNext').onclick = () => beginRedo(current.result.detail.filter(d=>!d.ok), current.round + 1);
+  $('btnRedoReview').onclick = () => { renderExam(true); showScreen('screen-exam'); try{ window.scrollTo({top:0}); }catch(e){} };
+  $('btnRedoHome').onclick = () => { renderHome(); showScreen('screen-home'); };
+}
+
 function renderExam(review){
+  if(current && current.mode === 'redo'){ renderRedoExam(review); return; }
   const p = PAPERS[current.idx];
   current.review = !!review;
   let gi = 0, partNo = 0, lastArea = -1;
@@ -590,6 +653,8 @@ function submitExam(){
   current.result = res;
   current.submitted = true;
 
+  if(current.mode === 'redo'){ showRedoResult(res); return; }
+
   const p = PAPERS[current.idx];
   const passed = res.score >= 60;
   const stars = starsFor(res.score);
@@ -622,13 +687,15 @@ function showResult(res, passed){
       <div class="rstat"><b>${passed ? '已过关' : '未过关'}</b><span>过关情况</span></div>
     </div>
     <div class="resultactions">
-      <button class="btn primary" id="btnReview">查看试卷解析</button>
-      <button class="btn green" id="btnAgain">再做一次</button>
+      ${res.total - res.correct > 0 ? `<button class="btn primary" id="btnRedo">✏️ 先做错题重做（${res.total - res.correct} 题）</button>` : ''}
+      <button class="btn ${res.total - res.correct > 0 ? 'green' : 'primary'}" id="btnReview">查看试卷解析</button>
+      <button class="btn ghost" id="btnAgain">再做一次</button>
       <button class="btn ghost" id="btnHome2">返回列表</button>
     </div>`;
   showScreen('screen-result');
   if(passed) confetti();
   $('btnReview').onclick = () => { renderExam(true); showScreen('screen-exam'); window.scrollTo({top:0}); };
+  if($('btnRedo')) $('btnRedo').onclick = () => beginRedo(current.result.detail.filter(d=>!d.ok), 1);
   $('btnAgain').onclick = () => startPaper(current.idx);
   $('btnHome2').onclick = () => { renderHome(); showScreen('screen-home'); };
 }
